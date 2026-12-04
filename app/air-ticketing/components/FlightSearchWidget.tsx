@@ -1,433 +1,780 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import PassengerCabinPopup, {
+import React, { useState, useEffect, useRef } from "react";
+import {
+  AIRPORTS,
+  Airport,
   CabinClass,
-  PassengerCounts,
-} from "./PassengerCabinPopup";
+  MultiCityLeg,
+  TripType,
+} from "../types";
 
-type TripType = "round-trip" | "one-way" | "multi-city";
-
-interface FlightLeg {
-  id: string;
-  from: string;
-  to: string;
-  date: string;
+export interface SearchCriteria {
+  tripType: TripType;
+  fromAirport: Airport | null;
+  toAirport: Airport | null;
+  departureDate: string;
+  returnDate: string;
+  multiLegs: MultiCityLeg[];
+  adults: number;
+  children: number;
+  infants: number;
+  cabinClass: CabinClass;
+  nearbyAirports: boolean;
+  directOnly: boolean;
 }
 
-const POPULAR_AIRPORTS = [
-  "Lahore (LHE) - Allama Iqbal Intl",
-  "Islamabad (ISB) - Islamabad Intl",
-  "Karachi (KHI) - Jinnah Intl",
-  "Dubai (DXB) - Dubai Intl",
-  "Abu Dhabi (AUH) - Zayed Intl",
-  "Sharjah (SHJ) - Sharjah Intl",
-  "Jeddah (JED) - King Abdulaziz Intl",
-  "Riyadh (RUH) - King Khalid Intl",
-  "Doha (DOH) - Hamad Intl",
-  "Istanbul (IST) - Istanbul Airport",
-  "London (LHR) - Heathrow",
-  "Manchester (MAN) - Manchester Airport",
-  "Toronto (YYZ) - Pearson Intl",
-  "New York (JFK) - John F. Kennedy",
-  "Kuala Lumpur (KUL) - KLIA",
-  "Bangkok (BKK) - Suvarnabhumi",
-  "Baku (GYD) - Heydar Aliyev Intl",
-  "Tashkent (TAS) - Islam Karimov Intl",
-];
-
-function formatDateISO(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+interface FlightSearchWidgetProps {
+  tripType: TripType;
+  setTripType: (type: TripType) => void;
+  isSearching: boolean;
+  onSearch: (criteria: SearchCriteria) => void;
 }
 
-export default function FlightSearchWidget() {
-  const [tripType, setTripType] = useState<TripType>("round-trip");
-  const [minDate, setMinDate] = useState<string>("");
+function getLocalTodayISO(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+    now.getDate()
+  ).padStart(2, "0")}`;
+}
 
-  const [fromCity, setFromCity] = useState<string>(
-    "Lahore (LHE) - Allama Iqbal Intl"
+function addDaysISO(baseISO: string, days: number): string {
+  const [y, m, d] = baseISO.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + days);
+  return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(
+    dt.getDate()
+  ).padStart(2, "0")}`;
+}
+
+export default function FlightSearchWidget({
+  tripType,
+  setTripType,
+  isSearching,
+  onSearch,
+}: FlightSearchWidgetProps) {
+  const [todayISO] = useState<string>(() => getLocalTodayISO());
+
+  const [fromAirport, setFromAirport] = useState<Airport | null>(AIRPORTS[0]);
+  const [fromQuery, setFromQuery] = useState("Lahore (LHE)");
+  const [toAirport, setToAirport] = useState<Airport | null>(AIRPORTS[6]);
+  const [toQuery, setToQuery] = useState("Dubai (DXB)");
+  const [departureDate, setDepartureDate] = useState<string>(() =>
+    addDaysISO(getLocalTodayISO(), 3)
   );
-  const [toCity, setToCity] = useState<string>("Dubai (DXB) - Dubai Intl");
-  const [departureDate, setDepartureDate] = useState<string>("");
-  const [returnDate, setReturnDate] = useState<string>("");
+  const [returnDate, setReturnDate] = useState<string>(() =>
+    addDaysISO(getLocalTodayISO(), 10)
+  );
 
-  const [multiLegs, setMultiLegs] = useState<FlightLeg[]>([
-    {
-      id: "leg-1",
-      from: "Lahore (LHE) - Allama Iqbal Intl",
-      to: "Dubai (DXB) - Dubai Intl",
-      date: "",
-    },
-    {
-      id: "leg-2",
-      from: "Dubai (DXB) - Dubai Intl",
-      to: "London (LHR) - Heathrow",
-      date: "",
-    },
-  ]);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
 
-  const [passengers, setPassengers] = useState<PassengerCounts>({
-    adults: 1,
-    children: 0,
-    infants: 0,
-  });
-  const [cabinClass, setCabinClass] = useState<CabinClass>("Economy");
-  const [isPassengerPopupOpen, setIsPassengerPopupOpen] =
-    useState<boolean>(false);
-
-  const [fullName, setFullName] = useState<string>("");
-  const [contactPhone, setContactPhone] = useState<string>("");
-  const [validationMessage, setValidationMessage] = useState<string>("");
-
-  // Initialize SSR-safe dates on client mount so past dates are disabled
-  useEffect(() => {
-    const today = new Date();
-    const todayStr = formatDateISO(today);
-
-    const nextWeek = new Date(today);
-    nextWeek.setDate(today.getDate() + 7);
-    const nextWeekStr = formatDateISO(nextWeek);
-
-    const tenDays = new Date(today);
-    tenDays.setDate(today.getDate() + 10);
-    const tenDaysStr = formatDateISO(tenDays);
-
-    setMinDate(todayStr);
-    setDepartureDate(nextWeekStr);
-    setReturnDate(tenDaysStr);
-    setMultiLegs([
+  const [multiLegs, setMultiLegs] = useState<MultiCityLeg[]>(() => {
+    const base = getLocalTodayISO();
+    return [
       {
         id: "leg-1",
-        from: "Lahore (LHE) - Allama Iqbal Intl",
-        to: "Dubai (DXB) - Dubai Intl",
-        date: nextWeekStr,
+        from: AIRPORTS[0],
+        fromQuery: "Lahore (LHE)",
+        to: AIRPORTS[6],
+        toQuery: "Dubai (DXB)",
+        date: addDaysISO(base, 3),
       },
       {
         id: "leg-2",
-        from: "Dubai (DXB) - Dubai Intl",
-        to: "London (LHR) - Heathrow",
-        date: tenDaysStr,
+        from: AIRPORTS[6],
+        fromQuery: "Dubai (DXB)",
+        to: AIRPORTS[9],
+        toQuery: "Jeddah (JED)",
+        date: addDaysISO(base, 7),
       },
-    ]);
+    ];
+  });
+
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [infants, setInfants] = useState(0);
+  const [cabinClass, setCabinClass] = useState<CabinClass>("Economy");
+  const [paxOpen, setPaxOpen] = useState(false);
+
+  const [nearbyAirports, setNearbyAirports] = useState(false);
+  const [directOnly, setDirectOnly] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (formRef.current && !formRef.current.contains(e.target as Node)) {
+        setActiveDropdown(null);
+        setPaxOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const handleSwapCities = () => {
-    setFromCity(toCity);
-    setToCity(fromCity);
+  const filterAirports = (query: string) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return AIRPORTS.slice(0, 8);
+    return AIRPORTS.filter(
+      (a: Airport) =>
+        a.city.toLowerCase().includes(q) ||
+        a.code.toLowerCase().includes(q) ||
+        a.country.toLowerCase().includes(q) ||
+        a.name.toLowerCase().includes(q)
+    ).slice(0, 8);
   };
 
-  const handleDepartureChange = (val: string) => {
-    setDepartureDate(val);
-    if (returnDate && val > returnDate) {
-      setReturnDate(val);
+  const handleSwapCities = () => {
+    const tempAirport = fromAirport;
+    const tempQuery = fromQuery;
+    setFromAirport(toAirport);
+    setFromQuery(toQuery);
+    setToAirport(tempAirport);
+    setToQuery(tempQuery);
+    setFormError(null);
+  };
+
+  const handleDepartureChange = (newDep: string) => {
+    setDepartureDate(newDep);
+    if (returnDate && newDep > returnDate) {
+      setReturnDate(addDaysISO(newDep, 3));
     }
   };
 
-  const updateMultiLeg = (
-    id: string,
-    field: keyof Omit<FlightLeg, "id">,
-    value: string
-  ) => {
-    setMultiLegs((prev) =>
-      prev.map((leg) => (leg.id === id ? { ...leg, [field]: value } : leg))
-    );
+  const updateLeg = (id: string, patch: Partial<MultiCityLeg>) => {
+    setMultiLegs((prev) => prev.map((leg) => (leg.id === id ? { ...leg, ...patch } : leg)));
   };
 
   const addMultiLeg = () => {
     if (multiLegs.length >= 5) return;
     const lastLeg = multiLegs[multiLegs.length - 1];
+    const nextDate = lastLeg?.date ? addDaysISO(lastLeg.date, 3) : todayISO;
     setMultiLegs((prev) => [
       ...prev,
       {
         id: `leg-${Date.now()}`,
-        from: lastLeg?.to || "",
-        to: "",
-        date: lastLeg?.date || minDate,
+        from: lastLeg?.to || null,
+        fromQuery: lastLeg?.to ? `${lastLeg.to.city} (${lastLeg.to.code})` : "",
+        to: null,
+        toQuery: "",
+        date: nextDate,
       },
     ]);
   };
 
   const removeMultiLeg = (id: string) => {
     if (multiLegs.length <= 2) return;
-    setMultiLegs((prev) => prev.filter((leg) => leg.id !== id));
+    setMultiLegs((prev) => prev.filter((l) => l.id !== id));
   };
 
-  const totalPassengers =
-    passengers.adults + passengers.children + passengers.infants;
+  const totalPassengers = adults + children + infants;
 
-  const passengerSummary = `${totalPassengers} Traveler${
-    totalPassengers > 1 ? "s" : ""
-  }, ${cabinClass}`;
-
-  const handleRequestFare = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setValidationMessage("");
+    setFormError(null);
 
     if (tripType !== "multi-city") {
-      if (!fromCity.trim() || !toCity.trim() || !departureDate) {
-        setValidationMessage(
-          "Please select origin, destination, and departure date."
-        );
+      if (!fromAirport) {
+        setFormError("Please select a valid Departure City / Airport from the list.");
         return;
       }
-      if (tripType === "round-trip" && !returnDate) {
-        setValidationMessage("Please select a return date for Round Trip.");
+      if (!toAirport) {
+        setFormError("Please select a valid Arrival City / Airport from the list.");
+        return;
+      }
+      if (fromAirport.code === toAirport.code) {
+        setFormError("Departure and Arrival airports cannot be the same.");
+        return;
+      }
+      if (!departureDate) {
+        setFormError("Please select your Departure Date.");
+        return;
+      }
+      if (tripType === "round-trip" && (!returnDate || returnDate < departureDate)) {
+        setFormError("Please select a valid Return Date on or after the Departure Date.");
         return;
       }
     } else {
-      const incomplete = multiLegs.some(
-        (leg) => !leg.from.trim() || !leg.to.trim() || !leg.date
-      );
-      if (incomplete) {
-        setValidationMessage(
-          "Please fill origin, destination, and date for all Multi-City legs."
-        );
-        return;
+      for (let i = 0; i < multiLegs.length; i++) {
+        const leg = multiLegs[i];
+        if (!leg.from || !leg.to || !leg.date) {
+          setFormError(`Please complete From, To, and Date for Flight ${i + 1}.`);
+          return;
+        }
+        if (leg.from.code === leg.to.code) {
+          setFormError(`Flight ${i + 1}: Departure and Arrival airports cannot be identical.`);
+          return;
+        }
       }
     }
 
-    const lines: string[] = [
-      "*Airfare Masters - Flight Fare Inquiry*",
-      `• *Trip Type:* ${
-        tripType === "round-trip"
-          ? "Round Trip"
-          : tripType === "one-way"
-          ? "One Way"
-          : "Multi-City"
-      }`,
-    ];
-
-    if (tripType === "multi-city") {
-      multiLegs.forEach((leg, idx) => {
-        lines.push(
-          `• *Flight ${idx + 1}:* ${leg.from} → ${leg.to} (${leg.date})`
-        );
-      });
-    } else {
-      lines.push(`• *From:* ${fromCity}`);
-      lines.push(`• *To:* ${toCity}`);
-      lines.push(`• *Departure:* ${departureDate}`);
-      if (tripType === "round-trip") {
-        lines.push(`• *Return:* ${returnDate}`);
-      }
-    }
-
-    lines.push(
-      `• *Passengers:* ${passengers.adults} Adult(s), ${passengers.children} Child(ren), ${passengers.infants} Infant(s)`
-    );
-    lines.push(`• *Cabin Class:* ${cabinClass}`);
-
-    if (fullName.trim()) {
-      lines.push(`• *Passenger Name:* ${fullName.trim()}`);
-    }
-    if (contactPhone.trim()) {
-      lines.push(`• *Contact:* ${contactPhone.trim()}`);
-    }
-
-    const whatsappUrl = `https://wa.me/923084813513?text=${encodeURIComponent(
-      lines.join("\n")
-    )}`;
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    setActiveDropdown(null);
+    setPaxOpen(false);
+    onSearch({
+      tripType,
+      fromAirport,
+      toAirport,
+      departureDate,
+      returnDate,
+      multiLegs,
+      adults,
+      children,
+      infants,
+      cabinClass,
+      nearbyAirports,
+      directOnly,
+    });
   };
 
   return (
-    <div className="w-full rounded-3xl bg-[#0b172a]/95 backdrop-blur-xl border border-white/15 shadow-[0_25px_70px_rgba(0,0,0,0.65)] p-6 sm:p-8 lg:p-10 text-white">
-      <datalist id="airfare-airports-list">
-        {POPULAR_AIRPORTS.map((airport) => (
-          <option key={airport} value={airport} />
-        ))}
-      </datalist>
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      className="w-full max-w-5xl mx-auto relative z-30"
+    >
+      {/* Trip Type Tabs */}
+      <div className="flex items-center justify-stretch sm:justify-center md:mr-36">
+        <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto bg-white/95 backdrop-blur-md rounded-t-2xl rounded-b-none overflow-hidden shadow-md border-b border-slate-200/80">
+          <button
+            type="button"
+            onClick={() => {
+              setTripType("one-way");
+              setFormError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-3 sm:py-2.5 lg:py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              tripType === "one-way"
+                ? "bg-[#0B63E5] text-white shadow-inner"
+                : "text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 -rotate-45 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+            </svg>
+            <span>One Way</span>
+          </button>
 
-      {/* Top Header & Trip Type Tabs */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/10">
-        <div>
-          <div className="text-[11px] font-bold tracking-widest uppercase text-sky-400">
-            INSTANT RESERVATION DESK
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold text-white mt-1">
-            Book Your Flight
-          </h2>
-        </div>
+          <button
+            type="button"
+            onClick={() => {
+              setTripType("round-trip");
+              setFormError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-3 sm:py-2.5 lg:py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer border-x border-slate-200/80 ${
+              tripType === "round-trip"
+                ? "bg-[#0B63E5] text-white shadow-inner"
+                : "text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 3 4 7l4 4" />
+              <path d="M4 7h16" />
+              <path d="m16 21 4-4-4-4" />
+              <path d="M20 17H4" />
+            </svg>
+            <span>Round Trip</span>
+          </button>
 
-        {/* Trip Type Selector */}
-        <div className="inline-flex p-1.5 rounded-2xl bg-slate-950/80 border border-white/10 self-start">
-          {(
-            [
-              { id: "round-trip", label: "Round Trip" },
-              { id: "one-way", label: "One Way" },
-              { id: "multi-city", label: "Multi-City" },
-            ] as const
-          ).map((tab) => {
-            const active = tripType === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setTripType(tab.id)}
-                className={`px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                  active
-                    ? "bg-gradient-to-r from-sky-400 to-blue-600 text-white shadow-md"
-                    : "text-slate-300 hover:text-white"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            onClick={() => {
+              setTripType("multi-city");
+              setFormError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-5 py-3 sm:py-2.5 lg:py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              tripType === "multi-city"
+                ? "bg-[#0B63E5] text-white shadow-inner"
+                : "text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M8 3 4 7l4 4" />
+              <path d="M4 7h16" />
+              <path d="m16 21 4-4-4-4" />
+              <path d="M20 17H4" />
+            </svg>
+            <span>Multi-City</span>
+          </button>
         </div>
       </div>
 
-      <form onSubmit={handleRequestFare} className="mt-6 space-y-6">
+      {/* White Search Box Card */}
+      <div className="bg-white/95 backdrop-blur-md rounded-t-none rounded-b-2xl sm:rounded-2xl md:rounded-3xl p-4 sm:p-5 lg:p-4 xl:p-5 shadow-[0_20px_50px_rgba(4,24,68,0.35)] border border-white">
+        {formError && (
+          <div className="mb-3 px-3.5 py-2 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs sm:text-sm font-medium flex items-center justify-between">
+            <span>{formError}</span>
+            <button
+              type="button"
+              onClick={() => setFormError(null)}
+              className="text-red-500 hover:text-red-700 font-bold ml-3 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {tripType !== "multi-city" ? (
-          /* Round Trip & One Way Grid */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
-            {/* From */}
-            <div className="lg:col-span-3">
-              <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-2">
-                Flying From
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+            {/* From Airport */}
+            <div className="md:col-span-3 relative">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-[#0F2942] mb-1">
+                <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                From
               </label>
-              <input
-                type="text"
-                list="airfare-airports-list"
-                value={fromCity}
-                onChange={(e) => setFromCity(e.target.value)}
-                placeholder="City or Airport (e.g. LHE)"
-                className="w-full h-13 px-4 rounded-2xl bg-white/[0.05] border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500"
-              />
+              <div className="relative flex items-center border border-slate-200 rounded-xl px-3 py-2 bg-white focus-within:border-[#0B63E5] focus-within:ring-2 focus-within:ring-[#0B63E5]/15 transition">
+                <svg className="w-4 h-4 text-[#0B63E5] shrink-0 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <input
+                  type="text"
+                  value={fromQuery}
+                  onFocus={() => {
+                    setActiveDropdown("from");
+                    setPaxOpen(false);
+                  }}
+                  onChange={(e) => {
+                    setFromQuery(e.target.value);
+                    setFromAirport(null);
+                    setActiveDropdown("from");
+                  }}
+                  placeholder="City or Airport (e.g. LHE)"
+                  className="w-full text-sm font-medium text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none bg-transparent"
+                />
+                {fromQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFromQuery("");
+                      setFromAirport(null);
+                      setActiveDropdown("from");
+                    }}
+                    className="text-xs text-slate-400 hover:text-slate-600 px-1 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {activeDropdown === "from" && (
+                <div className="absolute left-0 right-0 md:w-72 mt-1.5 bg-white rounded-xl shadow-2xl border border-slate-200 max-h-60 overflow-y-auto z-50">
+                  {filterAirports(fromQuery).length === 0 ? (
+                    <div className="p-3 text-xs text-slate-500">No matching airports found</div>
+                  ) : (
+                    filterAirports(fromQuery).map((airport: Airport) => (
+                      <button
+                        key={airport.code}
+                        type="button"
+                        onClick={() => {
+                          setFromAirport(airport);
+                          setFromQuery(`${airport.city} (${airport.code})`);
+                          setActiveDropdown("to");
+                        }}
+                        className="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 flex items-center justify-between border-b border-slate-100 last:border-none transition cursor-pointer"
+                      >
+                        <div>
+                          <div className="text-sm font-semibold text-slate-800">
+                            {airport.city}, {airport.country}
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate max-w-46.25">
+                            {airport.name}
+                          </div>
+                        </div>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-[#0B63E5]">
+                          {airport.code}
+                        </span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Swap Button */}
-            <div className="lg:col-span-1 flex justify-center">
+            <div className="md:col-span-1 flex justify-center pb-0.5">
               <button
                 type="button"
                 onClick={handleSwapCities}
-                aria-label="Swap departure and destination cities"
-                className="w-11 h-11 rounded-2xl bg-white/[0.06] hover:bg-sky-500/20 border border-white/15 hover:border-sky-400/40 text-sky-300 flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Swap departure and arrival cities"
+                className="w-8 h-8 lg:w-9 lg:h-9 rounded-full border border-slate-200 bg-white hover:bg-blue-50 hover:border-[#0B63E5] text-[#0B63E5] flex items-center justify-center shadow-sm transition cursor-pointer"
               >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
-                  />
+                <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M8 3 4 7l4 4" />
+                  <path d="M4 7h16" />
+                  <path d="m16 21 4-4-4-4" />
+                  <path d="M20 17H4" />
                 </svg>
               </button>
             </div>
 
-            {/* To */}
-            <div className="lg:col-span-3">
-              <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-2">
-                Flying To
+            {/* To Airport */}
+            <div className="md:col-span-3 relative">
+              <label className="flex items-center gap-1.5 text-xs font-bold text-[#0F2942] mb-1">
+                <svg className="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                To
               </label>
-              <input
-                type="text"
-                list="airfare-airports-list"
-                value={toCity}
-                onChange={(e) => setToCity(e.target.value)}
-                placeholder="Destination (e.g. DXB, LHR)"
-                className="w-full h-13 px-4 rounded-2xl bg-white/[0.05] border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500"
-              />
-            </div>
-
-            {/* Departure Date */}
-            <div
-              className={
-                tripType === "round-trip" ? "lg:col-span-2" : "lg:col-span-3"
-              }
-            >
-              <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-2">
-                Departure
-              </label>
-              <input
-                type="date"
-                min={minDate}
-                value={departureDate}
-                onChange={(e) => handleDepartureChange(e.target.value)}
-                className="w-full h-13 px-3.5 rounded-2xl bg-white/[0.05] border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white [color-scheme:dark]"
-              />
-            </div>
-
-            {/* Return Date (Only for Round Trip) */}
-            {tripType === "round-trip" && (
-              <div className="lg:col-span-3">
-                <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-2">
-                  Return
-                </label>
+              <div className="relative flex items-center border border-slate-200 rounded-xl px-3 py-2 bg-white focus-within:border-[#0B63E5] focus-within:ring-2 focus-within:ring-[#0B63E5]/15 transition">
+                <svg className="w-4 h-4 text-[#0B63E5] shrink-0 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
                 <input
-                  type="date"
-                  min={departureDate || minDate}
-                  value={returnDate}
-                  onChange={(e) => setReturnDate(e.target.value)}
-                  className="w-full h-13 px-3.5 rounded-2xl bg-white/[0.05] border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white [color-scheme:dark]"
+                  type="text"
+                  value={toQuery}
+                  onFocus={() => {
+                    setActiveDropdown("to");
+                    setPaxOpen(false);
+                  }}
+                  onChange={(e) => {
+                    setToQuery(e.target.value);
+                    setToAirport(null);
+                    setActiveDropdown("to");
+                  }}
+                  placeholder="City or Airport (e.g. DXB)"
+                  className="w-full text-sm font-medium text-slate-800 placeholder:text-slate-400 placeholder:font-normal focus:outline-none bg-transparent"
                 />
+                {toQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setToQuery("");
+                      setToAirport(null);
+                      setActiveDropdown("to");
+                    }}
+                    className="text-xs text-slate-400 hover:text-slate-600 px-1 cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
               </div>
-            )}
+
+              {activeDropdown === "to" && (
+                <div className="absolute left-0 right-0 md:w-72 mt-1.5 bg-white rounded-xl shadow-2xl border border-slate-200 max-h-60 overflow-y-auto z-50">
+                  {filterAirports(toQuery).length === 0 ? (
+                    <div className="p-3 text-xs text-slate-500">No matching airports found</div>
+                  ) : (
+                    filterAirports(toQuery).map((airport: Airport) => (
+                      <button
+                        key={airport.code}
+                        type="button"
+                        onClick={() => {
+                          setToAirport(airport);
+                          setToQuery(`${airport.city} (${airport.code})`);
+                          setActiveDropdown(null);
+                        }}
+                        className="w-full text-left px-3.5 py-2.5 hover:bg-blue-50 flex items-center justify-between border-b border-slate-100 last:border-none transition cursor-pointer"
+                      >
+                        <div>
+                          <div className="text-sm font-semibold text-slate-800">
+                            {airport.city}, {airport.country}
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate max-w-46.25">
+                            {airport.name}
+                          </div>
+                        </div>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded bg-blue-100 text-[#0B63E5]">
+                          {airport.code}
+                        </span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Departure Date (and Return Date if Round Trip) */}
+            <div className={tripType === "round-trip" ? "md:col-span-3" : "md:col-span-2"}>
+              <div
+                className={`grid ${
+                  tripType === "round-trip" ? "grid-cols-2 gap-2" : "grid-cols-1"
+                }`}
+              >
+                <div>
+                  <label className="block text-xs font-bold text-[#0F2942] mb-1">
+                    Departure
+                  </label>
+                  <div className="relative flex items-center border border-slate-200 rounded-xl px-2.5 py-2 bg-white focus-within:border-[#0B63E5] focus-within:ring-2 focus-within:ring-[#0B63E5]/15 transition">
+                    <input
+                      type="date"
+                      min={todayISO}
+                      value={departureDate}
+                      onChange={(e) => handleDepartureChange(e.target.value)}
+                      className="w-full text-xs sm:text-sm font-medium text-slate-800 focus:outline-none bg-transparent cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                {tripType === "round-trip" && (
+                  <div>
+                    <label className="block text-xs font-bold text-[#0F2942] mb-1">
+                      Return
+                    </label>
+                    <div className="relative flex items-center border border-slate-200 rounded-xl px-2.5 py-2 bg-white focus-within:border-[#0B63E5] focus-within:ring-2 focus-within:ring-[#0B63E5]/15 transition">
+                      <input
+                        type="date"
+                        min={departureDate || todayISO}
+                        value={returnDate}
+                        onChange={(e) => setReturnDate(e.target.value)}
+                        className="w-full text-xs sm:text-sm font-medium text-slate-800 focus:outline-none bg-transparent cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Passengers & Cabin Popup Trigger */}
+            <div className={tripType === "round-trip" ? "md:col-span-2 relative" : "md:col-span-3 relative"}>
+              <label className="block text-xs font-bold text-[#0F2942] mb-1">
+                Passengers & Class
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  setPaxOpen(!paxOpen);
+                  setActiveDropdown(null);
+                }}
+                className="w-full flex items-center justify-between border border-slate-200 rounded-xl px-3 py-2 bg-white hover:border-[#0B63E5] focus:border-[#0B63E5] focus:ring-2 focus:ring-[#0B63E5]/15 transition text-left cursor-pointer"
+              >
+                <div className="flex items-center min-w-0">
+                  <svg className="w-4 h-4 text-[#0B63E5] shrink-0 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                  </svg>
+                  <span className="text-xs sm:text-sm font-medium text-slate-800 truncate">
+                    {totalPassengers} Pax · {cabinClass}
+                  </span>
+                </div>
+                <svg className="w-4 h-4 text-slate-400 shrink-0 ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+
+              {paxOpen && (
+                <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 z-50">
+                  <div className="space-y-3">
+                    {/* Adults */}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-bold text-slate-800">Adults</div>
+                        <div className="text-[11px] text-slate-500">12+ years</div>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const next = Math.max(1, adults - 1);
+                            setAdults(next);
+                            if (infants > next) setInfants(next);
+                          }}
+                          className="w-7 h-7 rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold cursor-pointer"
+                        >
+                          -
+                        </button>
+                        <span className="w-5 text-center text-sm font-bold text-slate-800">
+                          {adults}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setAdults(Math.min(9, adults + 1))}
+                          className="w-7 h-7 rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Children */}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-bold text-slate-800">Children</div>
+                        <div className="text-[11px] text-slate-500">2 – 11 years</div>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setChildren(Math.max(0, children - 1))}
+                          className="w-7 h-7 rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold cursor-pointer"
+                        >
+                          -
+                        </button>
+                        <span className="w-5 text-center text-sm font-bold text-slate-800">
+                          {children}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setChildren(Math.min(9, children + 1))}
+                          className="w-7 h-7 rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Infants */}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-bold text-slate-800">Infants</div>
+                        <div className="text-[11px] text-slate-500">Under 2 years (on lap)</div>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setInfants(Math.max(0, infants - 1))}
+                          className="w-7 h-7 rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold cursor-pointer"
+                        >
+                          -
+                        </button>
+                        <span className="w-5 text-center text-sm font-bold text-slate-800">
+                          {infants}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setInfants(Math.min(adults, infants + 1))}
+                          className="w-7 h-7 rounded-full border border-slate-300 text-slate-700 hover:bg-slate-100 font-bold cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Cabin Class */}
+                    <div className="pt-2.5 border-t border-slate-100">
+                      <div className="text-xs font-bold text-slate-700 mb-2">Cabin Class</div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {(
+                          ["Economy", "Premium Economy", "Business", "First Class"] as CabinClass[]
+                        ).map((cls) => (
+                          <button
+                            key={cls}
+                            type="button"
+                            onClick={() => setCabinClass(cls)}
+                            className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+                              cabinClass === cls
+                                ? "bg-[#0B63E5] text-white border-[#0B63E5]"
+                                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                            }`}
+                          >
+                            {cls}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setPaxOpen(false)}
+                      className="w-full py-2 rounded-xl bg-[#0B63E5] text-white text-xs font-bold hover:bg-[#0954C4] transition cursor-pointer"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         ) : (
-          /* Multi-City Legs */
-          <div className="space-y-3.5">
+          /* MULTI-CITY LEGS FORM */
+          <div className="space-y-2.5">
             {multiLegs.map((leg, index) => (
               <div
                 key={leg.id}
-                className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end p-4 rounded-2xl bg-white/[0.03] border border-white/10"
+                className="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/70"
               >
-                <div className="md:col-span-4">
-                  <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
-                    Flight {index + 1} &bull; From
+                <div className="md:col-span-4 relative">
+                  <label className="block text-[11px] font-bold text-[#0F2942] mb-1">
+                    Flight {index + 1} · From
                   </label>
                   <input
                     type="text"
-                    list="airfare-airports-list"
-                    value={leg.from}
-                    onChange={(e) =>
-                      updateMultiLeg(leg.id, "from", e.target.value)
-                    }
-                    placeholder="Origin Airport"
-                    className="w-full h-12 px-4 rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500"
+                    value={leg.fromQuery}
+                    onFocus={() => setActiveDropdown(`${leg.id}-from`)}
+                    onChange={(e) => {
+                      updateLeg(leg.id, { fromQuery: e.target.value, from: null });
+                      setActiveDropdown(`${leg.id}-from`);
+                    }}
+                    placeholder="Departure City"
+                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 bg-white focus:border-[#0B63E5] focus:outline-none"
                   />
+                  {activeDropdown === `${leg.id}-from` && (
+                    <div className="absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 max-h-48 overflow-y-auto z-50">
+                      {filterAirports(leg.fromQuery).map((airport: Airport) => (
+                        <button
+                          key={airport.code}
+                          type="button"
+                          onClick={() => {
+                            updateLeg(leg.id, {
+                              from: airport,
+                              fromQuery: `${airport.city} (${airport.code})`,
+                            });
+                            setActiveDropdown(`${leg.id}-to`);
+                          }}
+                          className="w-full text-left px-3 py-2 hover:bg-blue-50 flex items-center justify-between text-xs border-b border-slate-100 cursor-pointer"
+                        >
+                          <span className="font-semibold text-slate-800">{airport.city}</span>
+                          <span className="font-bold text-[#0B63E5]">{airport.code}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
-                <div className="md:col-span-4">
-                  <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
+                <div className="md:col-span-4 relative">
+                  <label className="block text-[11px] font-bold text-[#0F2942] mb-1">
                     To
                   </label>
                   <input
                     type="text"
-                    list="airfare-airports-list"
-                    value={leg.to}
-                    onChange={(e) =>
-                      updateMultiLeg(leg.id, "to", e.target.value)
-                    }
-                    placeholder="Destination Airport"
-                    className="w-full h-12 px-4 rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500"
+                    value={leg.toQuery}
+                    onFocus={() => setActiveDropdown(`${leg.id}-to`)}
+                    onChange={(e) => {
+                      updateLeg(leg.id, { toQuery: e.target.value, to: null });
+                      setActiveDropdown(`${leg.id}-to`);
+                    }}
+                    placeholder="Arrival City"
+                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 bg-white focus:border-[#0B63E5] focus:outline-none"
                   />
+                  {activeDropdown === `${leg.id}-to` && (
+                    <div className="absolute left-0 right-0 mt-1 bg-white rounded-xl shadow-xl border border-slate-200 max-h-48 overflow-y-auto z-50">
+                      {filterAirports(leg.toQuery).map((airport: Airport) => (
+                        <button
+                          key={airport.code}
+                          type="button"
+                          onClick={() => {
+                            updateLeg(leg.id, {
+                              to: airport,
+                              toQuery: `${airport.city} (${airport.code})`,
+                            });
+                            setActiveDropdown(null);
+                          }}
+                          className="w-full text-left px-3 py-2 hover:bg-blue-50 flex items-center justify-between text-xs border-b border-slate-100 cursor-pointer"
+                        >
+                          <span className="font-semibold text-slate-800">{airport.city}</span>
+                          <span className="font-bold text-[#0B63E5]">{airport.code}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="md:col-span-3">
-                  <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-1.5">
-                    Departure Date
+                  <label className="block text-[11px] font-bold text-[#0F2942] mb-1">
+                    Date
                   </label>
                   <input
                     type="date"
-                    min={
-                      index > 0 && multiLegs[index - 1].date
-                        ? multiLegs[index - 1].date
-                        : minDate
-                    }
+                    min={index > 0 && multiLegs[index - 1].date ? multiLegs[index - 1].date : todayISO}
                     value={leg.date}
-                    onChange={(e) =>
-                      updateMultiLeg(leg.id, "date", e.target.value)
-                    }
-                    className="w-full h-12 px-3.5 rounded-xl bg-white/[0.05] border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white [color-scheme:dark]"
+                    onChange={(e) => updateLeg(leg.id, { date: e.target.value })}
+                    className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 bg-white focus:border-[#0B63E5] focus:outline-none cursor-pointer"
                   />
                 </div>
 
@@ -436,114 +783,89 @@ export default function FlightSearchWidget() {
                     <button
                       type="button"
                       onClick={() => removeMultiLeg(leg.id)}
-                      aria-label={`Remove flight ${index + 1}`}
-                      className="w-11 h-12 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/25 text-rose-300 flex items-center justify-center transition-colors cursor-pointer"
+                      title="Remove Flight"
+                      className="px-2.5 py-2 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-xs font-bold cursor-pointer"
                     >
-                      &times;
+                      ✕
                     </button>
                   )}
                 </div>
               </div>
             ))}
 
-            {multiLegs.length < 5 && (
-              <button
-                type="button"
-                onClick={addMultiLeg}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 text-xs font-semibold transition-colors cursor-pointer"
-              >
-                <span>+ Add Another Flight</span>
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              {multiLegs.length < 5 && (
+                <button
+                  type="button"
+                  onClick={addMultiLeg}
+                  className="text-xs sm:text-sm font-bold text-[#0B63E5] hover:underline cursor-pointer"
+                >
+                  + Add Another Flight
+                </button>
+              )}
+              <div className="text-xs font-semibold text-slate-600">
+                Passengers: {totalPassengers} ({adults}A, {children}C, {infants}I) ·{" "}
+                <button
+                  type="button"
+                  onClick={() => setCabinClass(cabinClass === "Economy" ? "Business" : "Economy")}
+                  className="text-[#0B63E5] underline cursor-pointer"
+                >
+                  {cabinClass}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Bottom Action Row */}
+        <div className="mt-3 lg:mt-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={nearbyAirports}
+                onChange={(e) => setNearbyAirports(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-300 text-[#0B63E5] focus:ring-[#0B63E5]"
+              />
+              Search Nearby Airports
+            </label>
+
+            <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-600 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={directOnly}
+                onChange={(e) => setDirectOnly(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-300 text-[#0B63E5] focus:ring-[#0B63E5]"
+              />
+              Direct Flights Only
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSearching}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-linear-to-r from-[#0B63E5] to-[#0052CC] hover:from-[#0954C4] hover:to-[#0043A8] disabled:opacity-70 text-white font-semibold text-sm lg:text-base px-7 py-2.5 rounded-xl shadow-lg shadow-blue-600/30 transition-all cursor-pointer"
+          >
+            {isSearching ? (
+              <>
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                Searching Fares...
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                Search Flights
+                <svg className="w-4 h-4 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </>
             )}
-          </div>
-        )}
-
-        {/* Second Row: Travelers & Cabin Class, Optional Passenger Details, Submit CTA */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end pt-2">
-          {/* Passenger & Cabin Selector */}
-          <div className="md:col-span-4 relative">
-            <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-2">
-              Travelers &amp; Cabin Class
-            </label>
-            <button
-              type="button"
-              onClick={() => setIsPassengerPopupOpen((prev) => !prev)}
-              className="w-full h-13 px-4 rounded-2xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/15 text-left text-sm font-medium text-white flex items-center justify-between transition-colors cursor-pointer"
-            >
-              <span className="truncate">{passengerSummary}</span>
-              <svg
-                className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${
-                  isPassengerPopupOpen ? "rotate-180" : ""
-                }`}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </button>
-
-            <PassengerCabinPopup
-              isOpen={isPassengerPopupOpen}
-              onClose={() => setIsPassengerPopupOpen(false)}
-              passengers={passengers}
-              onChangePassengers={setPassengers}
-              cabinClass={cabinClass}
-              onChangeCabinClass={setCabinClass}
-            />
-          </div>
-
-          {/* Passenger Name */}
-          <div className="md:col-span-3">
-            <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-2">
-              Your Name (Optional)
-            </label>
-            <input
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g. Muhammad Ahmed"
-              className="w-full h-13 px-4 rounded-2xl bg-white/[0.05] border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500"
-            />
-          </div>
-
-          {/* Phone / WhatsApp */}
-          <div className="md:col-span-2">
-            <label className="block text-[11px] font-bold tracking-wider uppercase text-slate-400 mb-2">
-              Phone (Optional)
-            </label>
-            <input
-              type="tel"
-              value={contactPhone}
-              onChange={(e) => setContactPhone(e.target.value)}
-              placeholder="+92 3XX XXXXXXX"
-              className="w-full h-13 px-4 rounded-2xl bg-white/[0.05] border border-white/15 focus:border-sky-400 focus:outline-none text-sm text-white placeholder:text-slate-500"
-            />
-          </div>
-
-          {/* Submit CTA */}
-          <div className="md:col-span-3">
-            <button
-              type="submit"
-              className="w-full h-13 px-6 rounded-2xl bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-600 hover:from-sky-300 hover:to-indigo-500 text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2 shadow-[0_10px_28px_rgba(14,165,233,0.38)] hover:shadow-[0_14px_34px_rgba(14,165,233,0.55)] transition-all cursor-pointer"
-            >
-              <span>Get Best Fare</span>
-              <span aria-hidden="true">&rarr;</span>
-            </button>
-          </div>
+          </button>
         </div>
-
-        {validationMessage && (
-          <p className="text-xs font-medium text-amber-300 bg-amber-500/10 border border-amber-400/25 rounded-xl px-4 py-2.5">
-            {validationMessage}
-          </p>
-        )}
-      </form>
-    </div>
+      </div>
+    </form>
   );
 }

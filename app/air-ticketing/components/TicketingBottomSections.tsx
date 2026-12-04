@@ -1,50 +1,25 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 
-interface TicketingBottomSectionsProps {
-  onBookFlightClick: () => void;
-}
-
-interface FeatureCard {
-  title: string;
-  description: string;
-  icon: React.ReactNode;
-}
-
-interface StatConfig {
-  baseTarget: number;
-  dailyIncrement: number;
-  label: string;
-  icon: React.ReactNode;
-}
-
-interface AirlinePartner {
-  name: string;
-  logoUrl: string;
-}
-
-interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-// Reference anchor date (Nov 25, 2026) for automatic daily growth
-const ANCHOR_TIMESTAMP_UTC = Date.UTC(2026, 10, 25);
-const MS_PER_DAY = 1000 * 60 * 60 * 24;
-
-const SMART_TRAVEL_FEATURES: FeatureCard[] = [
+const FEATURE_CARDS = [
   {
     title: "Best Price Guarantee",
     description:
       "Find the lowest fares on domestic and international flights, every time.",
+    badge: "Lowest Fares",
     icon: (
       <svg
-        className="w-8 h-8 text-sky-400"
-        fill="currentColor"
+        className="w-6 h-6 text-white"
         viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        <path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z" />
+        <path d="M12 2v20" />
+        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
       </svg>
     ),
   },
@@ -52,19 +27,19 @@ const SMART_TRAVEL_FEATURES: FeatureCard[] = [
     title: "24/7 Customer Support",
     description:
       "Our dedicated Airfare Masters team is always here to help you with any booking or query.",
+    badge: "Always Online",
     icon: (
       <svg
-        className="w-8 h-8 text-sky-400"
+        className="w-6 h-6 text-white"
+        viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth={2.2}
-        viewBox="0 0 24 24"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M4 13v-1a8 8 0 0116 0v1m-16 0a2 2 0 002 2h1a1 1 0 001-1v-3a1 1 0 00-1-1H6a2 2 0 00-2 2zm16 0a2 2 0 01-2 2h-1a1 1 0 01-1-1v-3a1 1 0 011-1h1a2 2 0 012 2zm-2 2v2a3 3 0 01-3 3h-3"
-        />
+        <path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z" />
+        <path d="M21 16v2a4 4 0 0 1-4 4h-5" />
       </svg>
     ),
   },
@@ -72,276 +47,198 @@ const SMART_TRAVEL_FEATURES: FeatureCard[] = [
     title: "Secure & Easy Booking",
     description:
       "Book your flights with confidence using our secure and straightforward platform.",
+    badge: "100% Protected",
     icon: (
       <svg
-        className="w-8 h-8 text-sky-400"
-        fill="currentColor"
+        className="w-6 h-6 text-white"
         viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       >
-        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z" />
+        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+        <path d="m9 12 2 2 4-4" />
       </svg>
     ),
   },
 ];
 
-const JOURNEY_STATS: StatConfig[] = [
+const JOURNEY_STATS = [
   {
-    baseTarget: 15786,
-    dailyIncrement: 17, // 15+ flights booked every day
-    label: "FLIGHTS BOOKED",
-    icon: (
-      <svg
-        className="w-9 h-9 text-slate-100 mx-auto"
-        fill="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path d="M2.5 19h19v2h-19v-2zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 2.59 4.49L21 11.49c.81-.23 1.28-1.05 1.07-1.85z" />
-      </svg>
-    ),
+    value: "25,000+",
+    label: "Happy Travelers",
+    sublabel: "Worldwide flight bookings",
   },
   {
-    baseTarget: 253,
-    dailyIncrement: 0,
-    label: "DESTINATIONS COVERED",
-    icon: (
-      <svg
-        className="w-9 h-9 text-slate-100 mx-auto"
-        fill="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z" />
-      </svg>
-    ),
+    value: "120+",
+    label: "Global Destinations",
+    sublabel: "Across 6 continents",
   },
   {
-    baseTarget: 21759,
-    dailyIncrement: 19, // 15+ happy travelers every day
-    label: "HAPPY TRAVELERS",
-    icon: (
-      <svg
-        className="w-9 h-9 text-slate-100 mx-auto"
-        fill="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
-      </svg>
-    ),
+    value: "45+",
+    label: "Airline Partners",
+    sublabel: "Direct GDS & NDC fares",
   },
   {
-    baseTarget: 99450,
-    dailyIncrement: 104, // 97+ cups of coffee every day
-    label: "CUPS OF COFFEE",
-    icon: (
-      <svg
-        className="w-9 h-9 text-slate-100 mx-auto"
-        fill="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path d="M18.5 3H6c-1.1 0-2 .9-2 2v5.71c0 3.83 2.95 7.18 6.78 7.29 3.96.12 7.22-3.06 7.22-7v-1h.5c1.93 0 3.5-1.57 3.5-3.5S20.43 3 18.5 3zM16 5v3H6V5h10zm2.5 3H18V5h.5c.83 0 1.5.67 1.5 1.5S19.33 8 18.5 8zM4 19h16v2H4v-2z" />
-      </svg>
-    ),
+    value: "24/7",
+    label: "Dedicated Support",
+    sublabel: "Instant PNR & reissues",
   },
 ];
 
-const AIRLINE_PARTNERS: AirlinePartner[] = [
+interface AirlineLogoItem {
+  name: string;
+  logoUrl: string;
+}
+
+const AIRLINE_LOGOS: AirlineLogoItem[] = [
   {
     name: "Qatar Airways",
     logoUrl:
-      "https://res.cloudinary.com/tjoy4drq/image/upload/v1795596905/Qatar_Airways_logo.svg.webp",
+      "https://res.cloudinary.com/tjoy4drq/image/upload/f_auto,q_auto/v1795596905/Qatar_Airways_logo.svg.webp",
   },
   {
     name: "Turkish Airlines",
     logoUrl:
-      "https://res.cloudinary.com/tjoy4drq/image/upload/v1795596904/Turkish_Airlines_logo_2019_compact.svg.webp",
+      "https://res.cloudinary.com/tjoy4drq/image/upload/f_auto,q_auto/v1795596904/Turkish_Airlines_logo_2019_compact.svg.webp",
   },
   {
     name: "Emirates",
     logoUrl:
-      "https://res.cloudinary.com/tjoy4drq/image/upload/v1795596904/Emirates_logo.svg.webp",
+      "https://res.cloudinary.com/tjoy4drq/image/upload/f_auto,q_auto/v1795596904/Emirates_logo.svg.webp",
   },
   {
     name: "Pakistan International Airlines",
     logoUrl:
-      "https://res.cloudinary.com/tjoy4drq/image/upload/v1795596904/Pakistan_International_Airlines_Logo.svg.webp",
+      "https://res.cloudinary.com/tjoy4drq/image/upload/f_auto,q_auto/v1795596904/Pakistan_International_Airlines_Logo.svg.webp",
   },
   {
     name: "Etihad Airways",
     logoUrl:
-      "https://res.cloudinary.com/tjoy4drq/image/upload/v1795596904/Etihad-airways-logo.svg.webp",
+      "https://res.cloudinary.com/tjoy4drq/image/upload/f_auto,q_auto/v1795596904/Etihad-airways-logo.svg.webp",
   },
   {
     name: "Airblue",
     logoUrl:
-      "https://res.cloudinary.com/tjoy4drq/image/upload/v1795596904/Airblue_Logo.svg.webp",
+      "https://res.cloudinary.com/tjoy4drq/image/upload/f_auto,q_auto/v1795596904/Airblue_Logo.svg.webp",
   },
 ];
 
-const FAQ_ITEMS: FaqItem[] = [
+const FAQS = [
   {
-    question: "How far in advance should I book my flight?",
+    question: "How do I receive my e-ticket after booking?",
     answer:
-      "For the best prices, we recommend booking domestic flights 1-3 months in advance and international flights 2-8 months in advance. However, our Airfare Masters team can always help you find last-minute deals!",
+      "Once your reservation is confirmed, your official airline e-ticket and PNR receipt are delivered directly to your WhatsApp and email address within minutes.",
   },
   {
-    question: "What documents do I need for international travel?",
+    question: "Can I modify or cancel my flight date after issuance?",
     answer:
-      "You need a valid passport with at least 6 months of validity beyond your return date, a valid visa or e-visa for your destination (and transit country if applicable), confirmed return or onward flight tickets, and any required travel insurance or vaccination certificates.",
+      "Yes. Date changes, reissues, and refunds are processed according to the airline's fare rules. Contact our 24/7 Airfare Masters support team with your PNR for instant assistance.",
   },
   {
-    question: "Can I change or cancel my booking?",
+    question: "Do you offer Multi-City and family group bookings?",
     answer:
-      "Yes, date changes, route modifications, and cancellations are handled according to your selected airline's fare rules. Reach out to our 24/7 Airfare Masters helpline at +92 308 4813513 or WhatsApp us anytime for quick assistance.",
+      "Yes! Use the Multi-City tab in the search bar above to combine up to 5 flight legs in one itinerary, or add Adults, Children, and Infants in a single booking.",
+  },
+  {
+    question: "Are baggage allowances included in the displayed fares?",
+    answer:
+      "Every search result clearly displays the included checked baggage and cabin allowance for your selected airline and cabin class before you confirm.",
   },
 ];
 
-export default function TicketingBottomSections({
-  onBookFlightClick,
-}: TicketingBottomSectionsProps) {
-  const statsSectionRef = useRef<HTMLDivElement | null>(null);
-  const hasAnimatedRef = useRef<boolean>(false);
-  const [counts, setCounts] = useState<number[]>(() =>
-    JOURNEY_STATS.map(() => 0)
-  );
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  useEffect(() => {
-    const targetEl = statsSectionRef.current;
-    if (!targetEl) return;
-
-    let rafId = 0;
-
-    // Compute today's live targets based on elapsed days since anchor date
-    const elapsedDays = Math.max(
-      0,
-      Math.floor((Date.now() - ANCHOR_TIMESTAMP_UTC) / MS_PER_DAY)
-    );
-    const liveTargets = JOURNEY_STATS.map(
-      (stat) => stat.baseTarget + elapsedDays * stat.dailyIncrement
-    );
-
-    const startCountAnimation = () => {
-      if (hasAnimatedRef.current) return;
-      hasAnimatedRef.current = true;
-
-      const durationMs = 2100;
-      const startTime = performance.now();
-
-      const step = (now: number) => {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / durationMs, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-
-        setCounts(liveTargets.map((target) => Math.round(target * eased)));
-
-        if (progress < 1) {
-          rafId = requestAnimationFrame(step);
-        }
-      };
-
-      rafId = requestAnimationFrame(step);
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            startCountAnimation();
-            observer.disconnect();
-          }
-        });
-      },
-      { threshold: 0.25 }
-    );
-
-    observer.observe(targetEl);
-
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  const toggleFaq = (index: number) => {
-    setOpenFaqIndex((prev) => (prev === index ? null : index));
-  };
+export default function TicketingBottomSections() {
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="w-full text-white">
-      {/* 1. The Smartest Way to Travel */}
-      <section className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 py-20">
-        <div className="text-center">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            The Smartest Way to Travel
-          </h2>
-          <div className="w-12 h-1 rounded-full bg-sky-500 mx-auto mt-3.5" />
-        </div>
+    <div className="w-full text-[#0F2942]">
+      {/* Marquee Keyframes */}
+      <style jsx>{`
+        @keyframes airlineMarquee {
+          0% {
+            transform: translateX(0%);
+          }
+          100% {
+            transform: translateX(-50%);
+          }
+        }
+        .animate-airline-marquee {
+          display: flex;
+          width: max-content;
+          animation: airlineMarquee 26s linear infinite;
+        }
+        .animate-airline-marquee:hover {
+          animation-play-state: paused;
+        }
+      `}</style>
 
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {SMART_TRAVEL_FEATURES.map((feature) => (
-            <div
-              key={feature.title}
-              className="group rounded-3xl bg-[#0b172a]/90 hover:bg-[#0e1e36] border border-white/10 hover:border-sky-400/40 p-8 text-center shadow-[0_18px_45px_rgba(0,0,0,0.45)] transition-all duration-300 hover:-translate-y-1"
-            >
-              <div className="w-16 h-16 rounded-2xl bg-sky-500/10 border border-sky-400/20 flex items-center justify-center mx-auto group-hover:scale-105 transition-transform duration-300">
-                {feature.icon}
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold text-white mt-6">
-                {feature.title}
-              </h3>
-              <p className="text-sm text-slate-400 mt-3 leading-relaxed">
-                {feature.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 2. Our Journey in Numbers (Balanced Royal-Blue Theme + Non-Italic Stylish Typography + Daily Growth) */}
-      <section
-        ref={statsSectionRef}
-        className="relative w-full overflow-hidden border-y border-sky-400/20 bg-gradient-to-r from-[#0c264d] via-[#143d75] to-[#0c264d] py-20"
-      >
-        {/* Subtle Ambient Glow */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_22%_25%,rgba(56,189,248,0.14),transparent_55%),radial-gradient(circle_at_78%_75%,rgba(14,165,233,0.12),transparent_55%)]"
-        />
-
-        <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-10 lg:px-14">
-          <div className="text-center">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-white/10 border border-sky-300/25 text-sky-200 text-[10px] font-bold tracking-[0.22em] uppercase mb-3">
-              AIRFARE MASTERS MILESTONES
+      {/* =========================================================
+          SECTION 1: THE SMARTEST WAY TO TRAVEL
+      ========================================================= */}
+      <section className="w-full bg-gradient-to-b from-white via-[#F0F6FF] to-[#E6F0FF]/70 pt-14 pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-blue-200 shadow-xs text-[#0B63E5] text-xs font-extrabold uppercase tracking-widest mb-3">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#0B63E5]" />
+              Why Fly With Airfare Masters
             </span>
 
-            <h2
-              style={{ fontFamily: "'Georgia', 'Times New Roman', serif" }}
-              className="text-3xl sm:text-5xl font-bold text-white tracking-wide drop-shadow-[0_4px_16px_rgba(4,9,22,0.45)]"
-            >
-              Our Journey{" "}
-              <span className="font-extrabold bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-200 bg-clip-text text-transparent">
-                in Numbers
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-[#0F2942] tracking-tight leading-tight">
+              The Smartest Way to{" "}
+              <span className="italic font-black bg-gradient-to-r from-[#0B63E5] to-[#0284C7] bg-clip-text text-transparent">
+                Travel
               </span>
             </h2>
 
-            <div className="flex items-center justify-center gap-2 mt-4">
-              <span className="w-8 h-0.5 rounded-full bg-sky-300/40" />
-              <span className="w-2.5 h-2.5 rotate-45 bg-sky-400" />
-              <span className="w-8 h-0.5 rounded-full bg-sky-300/40" />
-            </div>
+            <svg
+              className="w-40 h-3 mx-auto mt-2 text-[#FFD23F]"
+              viewBox="0 0 200 14"
+              fill="none"
+            >
+              <path
+                d="M4 9C60 14 140 10 196 3"
+                stroke="currentColor"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            <p className="mt-3 text-sm sm:text-base text-slate-600 font-medium">
+              Transparent fares, instant confirmations, and round-the-clock human support built for
+              seamless domestic and international journeys.
+            </p>
           </div>
 
-          <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-7 text-center">
-            {JOURNEY_STATS.map((stat, idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            {FEATURE_CARDS.map((card) => (
               <div
-                key={stat.label}
-                className="rounded-3xl bg-[#061329]/55 hover:bg-[#061329]/75 backdrop-blur-md border border-sky-300/15 px-4 py-7 sm:px-6 sm:py-8 shadow-[0_12px_32px_rgba(4,9,22,0.3)] transition-all duration-300 hover:-translate-y-1"
+                key={card.title}
+                className="group relative bg-gradient-to-br from-[#082552] via-[#0B3C8A] to-[#0B63E5] rounded-3xl p-7 text-white shadow-[0_14px_35px_rgba(11,99,229,0.20)] hover:shadow-[0_22px_48px_rgba(11,99,229,0.32)] hover:-translate-y-1.5 transition-all duration-300 border border-blue-300/25 overflow-hidden"
               >
-                <div>{stat.icon}</div>
-                <div className="mt-4 text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-sky-400 tracking-tight tabular-nums">
-                  {counts[idx].toLocaleString("en-US")}
+                <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-[#FFD23F]/15 blur-2xl pointer-events-none" />
+
+                <div className="flex items-center justify-between mb-6">
+                  <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    {card.icon}
+                  </div>
+                  <span className="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#FFD23F]/20 text-[#FFD23F] border border-[#FFD23F]/35">
+                    {card.badge}
+                  </span>
                 </div>
-                <div className="mt-2 text-[11px] sm:text-xs font-bold tracking-widest uppercase text-slate-200">
-                  {stat.label}
+
+                <h3 className="text-xl font-extrabold text-white tracking-tight">
+                  {card.title}
+                </h3>
+
+                <p className="mt-2.5 text-sm text-blue-100/90 leading-relaxed">
+                  {card.description}
+                </p>
+
+                <div className="mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs font-bold text-[#FFD23F]">
+                  <span>Airfare Masters Verified</span>
+                  <span className="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
               </div>
             ))}
@@ -349,58 +246,90 @@ export default function TicketingBottomSections({
         </div>
       </section>
 
-      {/* 3. Our Airline Partners (Infinite Marquee: Monochrome by default, Real Color on Hover) */}
-      <section className="w-full py-20 overflow-hidden bg-[#040916]">
-        <div className="max-w-7xl mx-auto px-6 sm:px-10 lg:px-14 text-center">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Our Airline Partners
-          </h2>
-          <div className="w-12 h-1 rounded-full bg-sky-500 mx-auto mt-3.5" />
+      {/* =========================================================
+          SECTION 2: OUR JOURNEY IN NUMBERS
+      ========================================================= */}
+      <section className="relative w-full bg-gradient-to-r from-[#061E47] via-[#093985] to-[#0B63E5] py-16 sm:py-20 overflow-hidden text-white">
+        <div className="absolute -left-24 -bottom-24 w-80 h-80 rounded-full border border-white/10 pointer-events-none" />
+        <div className="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-[#38BDF8]/10 blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="inline-block px-4 py-1 rounded-full bg-white/15 border border-white/25 text-[#FFD23F] text-xs font-extrabold uppercase tracking-widest mb-3">
+              Trusted Track Record
+            </span>
+
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-white tracking-tight">
+              Our Journey in{" "}
+              <span className="italic font-black text-[#FFD23F]">Numbers</span>
+            </h2>
+
+            <p className="mt-3 text-sm sm:text-base text-blue-100/90">
+              Delivering reliable flight ticketing and personalized travel care across Pakistan and
+              around the globe.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {JOURNEY_STATS.map((stat) => (
+              <div
+                key={stat.label}
+                className="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl sm:rounded-3xl p-6 text-center hover:bg-white/15 transition"
+              >
+                <div className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#FFD23F] tracking-tight drop-shadow-xs">
+                  {stat.value}
+                </div>
+                <div className="mt-2 text-base sm:text-lg font-extrabold text-white">
+                  {stat.label}
+                </div>
+                <div className="mt-1 text-xs text-blue-100/80">{stat.sublabel}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================
+          SECTION 3: OUR AIRLINE PARTNERS (Real Logos Marquee)
+      ========================================================= */}
+      <section className="w-full bg-gradient-to-b from-[#F4F8FF] via-white to-[#F2F7FF] py-16 sm:py-20 border-b border-blue-100/80 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#0B63E5] text-xs font-extrabold uppercase tracking-widest mb-3">
+              Global Carrier Network
+            </span>
+
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-[#0F2942] tracking-tight">
+              Our Airline{" "}
+              <span className="italic font-black bg-gradient-to-r from-[#0B63E5] to-[#0284C7] bg-clip-text text-transparent">
+                Partners
+              </span>
+            </h2>
+
+            <p className="mt-3 text-sm sm:text-base text-slate-600 font-medium">
+              Direct access to leading international and domestic airlines for competitive fares and
+              flexible schedules.
+            </p>
+          </div>
         </div>
 
-        {/* Marquee Keyframes */}
-        <style jsx>{`
-          @keyframes airlineMarquee {
-            0% {
-              transform: translate3d(0, 0, 0);
-            }
-            100% {
-              transform: translate3d(-50%, 0, 0);
-            }
-          }
-          .airline-marquee-track {
-            display: flex;
-            width: max-content;
-            animation: airlineMarquee 28s linear infinite;
-          }
-          .airline-marquee-wrapper:hover .airline-marquee-track {
-            animation-play-state: paused;
-          }
-        `}</style>
+        {/* Continuous Logo Marquee */}
+        <div className="relative w-full overflow-hidden py-4">
+          {/* Left & Right Soft Edge Fades */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#F9FBFF] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-[#F9FBFF] to-transparent z-10" />
 
-        <div className="airline-marquee-wrapper relative mt-12 w-full overflow-hidden">
-          {/* Left & Right Edge Fade Masks */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 z-10 bg-gradient-to-r from-[#040916] to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 z-10 bg-gradient-to-l from-[#040916] to-transparent"
-          />
-
-          <div className="airline-marquee-track items-center gap-8 sm:gap-12 py-3">
-            {[...AIRLINE_PARTNERS, ...AIRLINE_PARTNERS].map((airline, idx) => (
+          <div className="animate-airline-marquee flex items-center gap-6 sm:gap-8 px-4">
+            {[...AIRLINE_LOGOS, ...AIRLINE_LOGOS, ...AIRLINE_LOGOS].map((airline, index) => (
               <div
-                key={`${airline.name}-${idx}`}
-                title={airline.name}
-                className="group relative flex items-center justify-center w-44 sm:w-52 h-24 px-6 rounded-2xl bg-white/[0.03] hover:bg-white border border-white/10 hover:border-sky-400/60 shadow-md hover:shadow-[0_12px_32px_rgba(56,189,248,0.28)] transition-all duration-300 cursor-pointer shrink-0"
+                key={`${airline.name}-${index}`}
+                className="group bg-white rounded-2xl px-8 py-5 border border-slate-200/80 hover:border-blue-300 shadow-xs hover:shadow-lg hover:shadow-blue-600/10 hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center w-48 sm:w-56 h-24 shrink-0 cursor-pointer"
               >
                 <img
                   src={airline.logoUrl}
                   alt={airline.name}
                   loading="lazy"
-                  className="max-h-11 sm:max-h-12 w-auto object-contain brightness-0 invert opacity-65 group-hover:filter-none group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
+                  className="max-h-12 sm:max-h-14 w-auto object-contain grayscale opacity-65 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                 />
               </div>
             ))}
@@ -408,82 +337,66 @@ export default function TicketingBottomSections({
         </div>
       </section>
 
-      {/* 4. Frequently Asked Questions */}
-      <section className="max-w-4xl mx-auto px-6 sm:px-10 py-16">
-        <div className="text-center">
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Frequently Asked Questions
-          </h2>
-          <div className="w-12 h-1 rounded-full bg-sky-500 mx-auto mt-3.5" />
-        </div>
+      {/* =========================================================
+          SECTION 4: FREQUENTLY ASKED QUESTIONS
+      ========================================================= */}
+      <section className="w-full bg-gradient-to-b from-[#F2F7FF] via-[#EAF2FF]/70 to-white py-16 sm:py-20">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-blue-200 text-[#0B63E5] text-xs font-extrabold uppercase tracking-widest mb-3">
+              Traveler Help Desk
+            </span>
 
-        <div className="mt-10 space-y-4">
-          {FAQ_ITEMS.map((faq, idx) => {
-            const isOpen = openFaqIndex === idx;
-            return (
-              <div
-                key={faq.question}
-                className="rounded-2xl bg-[#0b172a]/90 border border-white/10 overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-all"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleFaq(idx)}
-                  aria-expanded={isOpen}
-                  className={`w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 transition-colors cursor-pointer ${
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-[#0F2942] tracking-tight">
+              Frequently Asked{" "}
+              <span className="italic font-black bg-gradient-to-r from-[#0B63E5] to-[#0284C7] bg-clip-text text-transparent">
+                Questions
+              </span>
+            </h2>
+
+            <p className="mt-3 text-sm sm:text-base text-slate-600 font-medium">
+              Everything you need to know about booking flights, fare rules, and e-ticket delivery.
+            </p>
+          </div>
+
+          <div className="space-y-3.5">
+            {FAQS.map((faq, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={faq.question}
+                  className={`rounded-2xl border transition-all bg-white overflow-hidden ${
                     isOpen
-                      ? "bg-gradient-to-r from-[#0ea5e9] to-[#0284c7] text-white"
-                      : "bg-transparent hover:bg-white/[0.04] text-white"
+                      ? "border-[#0B63E5] shadow-lg shadow-blue-900/10"
+                      : "border-blue-100 hover:border-blue-300 shadow-xs"
                   }`}
                 >
-                  <span className="text-sm sm:text-base font-bold">
-                    {faq.question}
-                  </span>
-                  <svg
-                    className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-                      isOpen ? "rotate-180 text-white" : "text-slate-400"
-                    }`}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2.2}
-                    viewBox="0 0 24 24"
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 cursor-pointer"
                   >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M19 9l-7 7-7-7"
-                    />
-                  </svg>
-                </button>
-
-                {isOpen && (
-                  <div className="px-6 py-5 text-sm text-slate-300 leading-relaxed bg-[#0b172a] border-t border-white/10">
-                    {faq.answer}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 5. Ready for Your Next Adventure? CTA Banner */}
-      <section className="w-full mt-8 bg-gradient-to-r from-[#0284c7] via-[#0369a1] to-[#071934] border-t border-white/10 py-20 px-6 sm:px-10 text-center">
-        <div className="max-w-3xl mx-auto">
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-            Ready for Your Next Adventure?
-          </h2>
-          <p className="mt-4 text-sm sm:text-base text-sky-100/90 max-w-xl mx-auto leading-relaxed">
-            Let&apos;s find the perfect flight for you. Book now and start your
-            journey with Airfare Masters.
-          </p>
-          <div className="mt-8">
-            <button
-              type="button"
-              onClick={onBookFlightClick}
-              className="inline-flex items-center justify-center px-8 py-4 rounded-full bg-white hover:bg-slate-100 text-[#0B132B] font-bold text-sm sm:text-base shadow-[0_12px_30px_rgba(0,0,0,0.3)] hover:shadow-[0_16px_36px_rgba(255,255,255,0.25)] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
-            >
-              Book Your Flight Now
-            </button>
+                    <span className="text-base sm:text-lg font-extrabold text-[#0F2942]">
+                      {faq.question}
+                    </span>
+                    <span
+                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-sm font-bold transition-all ${
+                        isOpen
+                          ? "bg-[#0B63E5] text-white rotate-180"
+                          : "bg-blue-50 text-[#0B63E5]"
+                      }`}
+                    >
+                      ▾
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-6 pb-5 text-sm sm:text-[15px] text-slate-600 leading-relaxed border-t border-blue-50 pt-3.5 bg-[#F8FBFF]/60">
+                      {faq.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
