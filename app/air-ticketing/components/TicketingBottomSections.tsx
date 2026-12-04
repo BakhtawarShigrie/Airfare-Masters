@@ -1,6 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
+import { Playfair_Display } from "next/font/google";
+
+const stylishDisplay = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["800", "900"],
+  style: ["normal"],
+  display: "swap",
+});
 
 const FEATURE_CARDS = [
   {
@@ -177,7 +185,7 @@ export default function TicketingBottomSections() {
       {/* =========================================================
           SECTION 1: THE SMARTEST WAY TO TRAVEL
       ========================================================= */}
-      <section className="w-full bg-gradient-to-b from-white via-[#F0F6FF] to-[#E6F0FF]/70 pt-14 pb-20">
+      <section className="w-full bg-linear-to-b from-white via-[#F0F6FF] to-[#E6F0FF]/70 pt-14 pb-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-blue-200 shadow-xs text-[#0B63E5] text-xs font-extrabold uppercase tracking-widest mb-3">
@@ -185,9 +193,11 @@ export default function TicketingBottomSections() {
               Why Fly With Airfare Masters
             </span>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-[#0F2942] tracking-tight leading-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-[#0F2942] tracking-tight leading-tight">
               The Smartest Way to{" "}
-              <span className="italic font-black bg-gradient-to-r from-[#0B63E5] to-[#0284C7] bg-clip-text text-transparent">
+              <span
+                className={`${stylishDisplay.className} not-italic font-black tracking-normal bg-linear-to-r from-[#0B63E5] to-[#0284C7] bg-clip-text text-transparent`}
+              >
                 Travel
               </span>
             </h2>
@@ -215,7 +225,7 @@ export default function TicketingBottomSections() {
             {FEATURE_CARDS.map((card) => (
               <div
                 key={card.title}
-                className="group relative bg-gradient-to-br from-[#082552] via-[#0B3C8A] to-[#0B63E5] rounded-3xl p-7 text-white shadow-[0_14px_35px_rgba(11,99,229,0.20)] hover:shadow-[0_22px_48px_rgba(11,99,229,0.32)] hover:-translate-y-1.5 transition-all duration-300 border border-blue-300/25 overflow-hidden"
+                className="group relative bg-linear-to-br from-[#082552] via-[#0B3C8A] to-[#0B63E5] rounded-3xl p-7 text-white shadow-[0_14px_35px_rgba(11,99,229,0.20)] hover:shadow-[0_22px_48px_rgba(11,99,229,0.32)] hover:-translate-y-1.5 transition-all duration-300 border border-blue-300/25 overflow-hidden"
               >
                 <div className="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-[#FFD23F]/15 blur-2xl pointer-events-none" />
 
@@ -249,7 +259,7 @@ export default function TicketingBottomSections() {
       {/* =========================================================
           SECTION 2: OUR JOURNEY IN NUMBERS
       ========================================================= */}
-      <section className="relative w-full bg-gradient-to-r from-[#061E47] via-[#093985] to-[#0B63E5] py-16 sm:py-20 overflow-hidden text-white">
+      <section className="relative w-full bg-linear-to-r from-[#061E47] via-[#093985] to-[#0B63E5] py-16 sm:py-20 overflow-hidden text-white">
         <div className="absolute -left-24 -bottom-24 w-80 h-80 rounded-full border border-white/10 pointer-events-none" />
         <div className="absolute -right-20 -top-20 w-96 h-96 rounded-full bg-[#38BDF8]/10 blur-3xl pointer-events-none" />
 
@@ -259,9 +269,13 @@ export default function TicketingBottomSections() {
               Trusted Track Record
             </span>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-white tracking-tight">
               Our Journey in{" "}
-              <span className="italic font-black text-[#FFD23F]">Numbers</span>
+              <span
+                className={`${stylishDisplay.className} not-italic font-black tracking-normal text-[#FFD23F]`}
+              >
+                Numbers
+              </span>
             </h2>
 
             <p className="mt-3 text-sm sm:text-base text-blue-100/90">
@@ -292,16 +306,18 @@ export default function TicketingBottomSections() {
       {/* =========================================================
           SECTION 3: OUR AIRLINE PARTNERS (Real Logos Marquee)
       ========================================================= */}
-      <section className="w-full bg-gradient-to-b from-[#F4F8FF] via-white to-[#F2F7FF] py-16 sm:py-20 border-b border-blue-100/80 overflow-hidden">
+      <section className="w-full bg-linear-to-b from-[#F4F8FF] via-white to-[#F2F7FF] py-16 sm:py-20 border-b border-blue-100/80 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#0B63E5] text-xs font-extrabold uppercase tracking-widest mb-3">
               Global Carrier Network
             </span>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-[#0F2942] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-[#0F2942] tracking-tight">
               Our Airline{" "}
-              <span className="italic font-black bg-gradient-to-r from-[#0B63E5] to-[#0284C7] bg-clip-text text-transparent">
+              <span
+                className={`${stylishDisplay.className} not-italic font-black tracking-normal bg-linear-to-r from-[#0B63E5] to-[#0284C7] bg-clip-text text-transparent`}
+              >
                 Partners
               </span>
             </h2>
@@ -315,9 +331,8 @@ export default function TicketingBottomSections() {
 
         {/* Continuous Logo Marquee */}
         <div className="relative w-full overflow-hidden py-4">
-          {/* Left & Right Soft Edge Fades */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#F9FBFF] to-transparent z-10" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-[#F9FBFF] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-linear-to-r from-[#F9FBFF] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-linear-to-l from-[#F9FBFF] to-transparent z-10" />
 
           <div className="animate-airline-marquee flex items-center gap-6 sm:gap-8 px-4">
             {[...AIRLINE_LOGOS, ...AIRLINE_LOGOS, ...AIRLINE_LOGOS].map((airline, index) => (
@@ -340,16 +355,18 @@ export default function TicketingBottomSections() {
       {/* =========================================================
           SECTION 4: FREQUENTLY ASKED QUESTIONS
       ========================================================= */}
-      <section className="w-full bg-gradient-to-b from-[#F2F7FF] via-[#EAF2FF]/70 to-white py-16 sm:py-20">
+      <section className="w-full bg-linear-to-b from-[#F2F7FF] via-[#EAF2FF]/70 to-white py-16 sm:py-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
             <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white border border-blue-200 text-[#0B63E5] text-xs font-extrabold uppercase tracking-widest mb-3">
               Traveler Help Desk
             </span>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[2.6rem] font-extrabold text-[#0F2942] tracking-tight">
+            <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-[#0F2942] tracking-tight">
               Frequently Asked{" "}
-              <span className="italic font-black bg-gradient-to-r from-[#0B63E5] to-[#0284C7] bg-clip-text text-transparent">
+              <span
+                className={`${stylishDisplay.className} not-italic font-black tracking-normal bg-linear-to-r from-[#0B63E5] to-[#0284C7] bg-clip-text text-transparent`}
+              >
                 Questions
               </span>
             </h2>

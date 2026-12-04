@@ -13,10 +13,11 @@ type ModalType = "about" | "contact" | "call" | null;
 
 const NAV_ITEMS: NavItem[] = [
   { label: "Home", href: "/" },
-  { label: "Air Ticketing", href: "/air-ticketing" },
+  { label: "Tickets", href: "/air-ticketing" },
   { label: "Visa", href: "/visa" },
-  { label: "World Tours", href: "/tours" },
-  { label: "About Us", modal: "about" },
+  { label: "Tours", href: "/tours" },
+  { label: "Insurance", href: "/insurance" },
+  { label: "About us", modal: "about" },
   { label: "Contact", modal: "contact" },
 ];
 
@@ -188,7 +189,7 @@ export default function Navbar() {
         {/* Mobile Dropdown Menu */}
         {isMobileMenuOpen && (
           <div className="lg:hidden px-6 sm:px-10 pt-3 pb-4">
-            <div className="rounded-3xl bg-neutral-950/90 backdrop-blur-xl border border-white/15 p-5 shadow-2xl space-y-2">
+            <div className="rounded-3xl bg-neutral-950/90 backdrop-blur-xl border border-white/15 p-5 shadow-2xl space-y-1.5">
               {NAV_ITEMS.map((item) => {
                 if (item.modal) {
                   return (
@@ -220,18 +221,79 @@ export default function Navbar() {
                 );
               })}
 
-              <div className="pt-3 mt-3 border-t border-white/10 flex flex-col gap-1.5 px-4 text-xs text-white/70">
+              {/* 5 Social & Direct Contact Icons in One Row */}
+              <div className="pt-3.5 mt-3 border-t border-white/10 flex items-center justify-center gap-3.5">
+                {/* Facebook */}
                 <a
-                  href="tel:+923084813513"
-                  className="hover:text-white transition-colors"
+                  href="https://www.facebook.com/Airfaremasters"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Airfare Masters on Facebook"
+                  className="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-[#1877F2] border border-white/15 text-white flex items-center justify-center transition-all duration-200"
                 >
-                  Phone &amp; WhatsApp: +92 308 4813513
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                  </svg>
                 </a>
+
+                {/* TikTok */}
+                <a
+                  href="https://www.tiktok.com/@airfare.masters.pk"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Airfare Masters on TikTok"
+                  className="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-black border border-white/15 text-white flex items-center justify-center transition-all duration-200"
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
+                  </svg>
+                </a>
+
+                {/* YouTube */}
+                <a
+                  href="https://www.youtube.com/@airfaremasters"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Airfare Masters on YouTube"
+                  className="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-[#FF0000] border border-white/15 text-white flex items-center justify-center transition-all duration-200"
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+                  </svg>
+                </a>
+
+                {/* Email */}
                 <a
                   href="mailto:info.aifaremasters@gmail.com"
-                  className="hover:text-white transition-colors"
+                  aria-label="Email Airfare Masters"
+                  className="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-[#0ea5e9] border border-white/15 text-white flex items-center justify-center transition-all duration-200"
                 >
-                  Email: info.aifaremasters@gmail.com
+                  <svg
+                    className="w-4 h-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+                    />
+                  </svg>
+                </a>
+
+                {/* WhatsApp */}
+                <a
+                  href="https://wa.me/923084813513"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp Airfare Masters"
+                  className="w-10 h-10 rounded-full bg-white/[0.08] hover:bg-[#22c55e] border border-white/15 text-white flex items-center justify-center transition-all duration-200"
+                >
+                  <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z" />
+                  </svg>
                 </a>
               </div>
             </div>
@@ -426,7 +488,7 @@ export default function Navbar() {
             </button>
 
             {/* Top Gradient Header */}
-            <div className="bg-gradient-to-b from-[#142c4c] to-[#0c1a2e] px-6 sm:px-8 pt-7 pb-6 border-b border-white/10">
+            <div className="bg-gradient-to-b from-[#142c4c] to-[#0c1a2e] px-6 sm:px-8 pt-6 sm:pt-7 pb-5 sm:pb-6 border-b border-white/10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/25 text-amber-300 text-[11px] font-semibold tracking-wider uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                 <span>TRUSTED TRAVEL PARTNER</span>
@@ -442,7 +504,7 @@ export default function Navbar() {
             </div>
 
             {/* Body Content */}
-            <div className="px-6 sm:px-8 py-6 space-y-4">
+            <div className="px-6 sm:px-8 py-5 sm:py-6 space-y-4">
               <p className="text-sm text-slate-200 leading-relaxed">
                 <strong className="text-white font-semibold">
                   Airfare Masters
@@ -462,8 +524,8 @@ export default function Navbar() {
                 smooth and stress-free.
               </p>
 
-              {/* Feature Highlights */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+              {/* Feature Highlights (Hidden on Mobile, Visible on Tablet/Desktop) */}
+              <div className="hidden md:grid grid-cols-2 gap-3.5 pt-2">
                 <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex items-center gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/20 text-sky-400 flex items-center justify-center shrink-0">
                     <svg
@@ -582,22 +644,22 @@ export default function Navbar() {
             </button>
 
             {/* Left Column: Contact Info */}
-            <div className="md:col-span-5 bg-gradient-to-b from-[#132946] to-[#0d1e36] p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10">
+            <div className="md:col-span-5 bg-gradient-to-b from-[#132946] to-[#0d1e36] p-5 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10">
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/25 text-amber-300 text-[11px] font-semibold tracking-wider uppercase">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                   <span>AIRFARE MASTERS DESK</span>
                 </div>
 
-                <h2 className="text-2xl sm:text-3xl font-bold text-white mt-3.5 tracking-tight">
+                <h2 className="text-2xl sm:text-3xl font-bold text-white mt-3 tracking-tight">
                   Get In Touch
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
                   Connect directly with our Air Ticketing, Visa &amp; World Tour
                   consultants for instant flight fares and bookings.
                 </p>
 
-                <div className="space-y-5 mt-7">
+                <div className="space-y-4 sm:space-y-5 mt-5 sm:mt-7">
                   {/* Phone & WhatsApp */}
                   <div className="flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/20 text-sky-400 flex items-center justify-center shrink-0">
@@ -697,26 +759,29 @@ export default function Navbar() {
             </div>
 
             {/* Right Column: Instant Action CTAs */}
-            <div className="md:col-span-7 bg-[#091424] p-6 sm:p-8 flex flex-col justify-center">
-              <div className="text-[11px] font-bold tracking-widest uppercase text-sky-400">
-                FAST RESPONSE SUPPORT
+            <div className="md:col-span-7 bg-[#091424] p-5 sm:p-8 flex flex-col justify-center">
+              {/* Intro Header Hidden on Mobile to Keep Modal Compact */}
+              <div className="hidden md:block mb-6">
+                <div className="text-[11px] font-bold tracking-widest uppercase text-sky-400">
+                  FAST RESPONSE SUPPORT
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-bold text-white mt-1.5 tracking-tight">
+                  Connect Instantly
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                  Skip the wait &mdash; message our travel consultants on
+                  WhatsApp or call directly for flight fares, visa guidance, and
+                  tour quotes.
+                </p>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-bold text-white mt-1.5 tracking-tight">
-                Connect Instantly
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-                Skip the wait &mdash; message our travel consultants on
-                WhatsApp or call directly for flight fares, visa guidance, and
-                tour quotes.
-              </p>
 
-              <div className="space-y-3.5 mt-6">
+              <div className="space-y-3 sm:space-y-3.5">
                 {/* WhatsApp CTA */}
                 <a
                   href="https://wa.me/923084813513"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group w-full p-4 rounded-2xl bg-[#22c55e] hover:bg-[#16a34a] text-white flex items-center justify-between transition-all duration-200 shadow-lg shadow-emerald-500/20"
+                  className="group w-full p-3.5 sm:p-4 rounded-2xl bg-[#22c55e] hover:bg-[#16a34a] text-white flex items-center justify-between transition-all duration-200 shadow-lg shadow-emerald-500/20"
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
@@ -747,7 +812,7 @@ export default function Navbar() {
                 {/* Direct Call CTA */}
                 <a
                   href="tel:+923084813513"
-                  className="group w-full p-4 rounded-2xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white flex items-center justify-between transition-all duration-200 shadow-lg shadow-sky-500/20"
+                  className="group w-full p-3.5 sm:p-4 rounded-2xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white flex items-center justify-between transition-all duration-200 shadow-lg shadow-sky-500/20"
                 >
                   <div className="flex items-center gap-3.5">
                     <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
@@ -783,12 +848,12 @@ export default function Navbar() {
                 </a>
 
                 {/* Bottom Quick Pill Actions */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
                   <a
                     href="https://wa.me/923084813513"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-white/90 flex items-center justify-center gap-2 transition-colors"
+                    className="px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-white/90 flex items-center justify-center gap-1.5 sm:gap-2 transition-colors"
                   >
                     <span className="text-emerald-400">&#9742;</span>
                     <span>+92 308 4813513</span>
@@ -796,7 +861,7 @@ export default function Navbar() {
 
                   <a
                     href="mailto:info.aifaremasters@gmail.com"
-                    className="px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-white/90 flex items-center justify-center gap-2 transition-colors"
+                    className="px-3 sm:px-4 py-2.5 sm:py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-semibold text-white/90 flex items-center justify-center gap-1.5 sm:gap-2 transition-colors"
                   >
                     <span className="text-amber-400">&#9993;</span>
                     <span>Send an Email</span>
