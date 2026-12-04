@@ -53,42 +53,35 @@ export default function FlightSearchWidget({
   isSearching,
   onSearch,
 }: FlightSearchWidgetProps) {
-  const [todayISO] = useState<string>(() => getLocalTodayISO());
+  const [todayISO, setTodayISO] = useState<string>("");
 
   const [fromAirport, setFromAirport] = useState<Airport | null>(AIRPORTS[0]);
   const [fromQuery, setFromQuery] = useState("Lahore (LHE)");
   const [toAirport, setToAirport] = useState<Airport | null>(AIRPORTS[6]);
   const [toQuery, setToQuery] = useState("Dubai (DXB)");
-  const [departureDate, setDepartureDate] = useState<string>(() =>
-    addDaysISO(getLocalTodayISO(), 3)
-  );
-  const [returnDate, setReturnDate] = useState<string>(() =>
-    addDaysISO(getLocalTodayISO(), 10)
-  );
+  const [departureDate, setDepartureDate] = useState<string>("");
+  const [returnDate, setReturnDate] = useState<string>("");
 
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
 
-  const [multiLegs, setMultiLegs] = useState<MultiCityLeg[]>(() => {
-    const base = getLocalTodayISO();
-    return [
-      {
-        id: "leg-1",
-        from: AIRPORTS[0],
-        fromQuery: "Lahore (LHE)",
-        to: AIRPORTS[6],
-        toQuery: "Dubai (DXB)",
-        date: addDaysISO(base, 3),
-      },
-      {
-        id: "leg-2",
-        from: AIRPORTS[6],
-        fromQuery: "Dubai (DXB)",
-        to: AIRPORTS[9],
-        toQuery: "Jeddah (JED)",
-        date: addDaysISO(base, 7),
-      },
-    ];
-  });
+  const [multiLegs, setMultiLegs] = useState<MultiCityLeg[]>([
+    {
+      id: "leg-1",
+      from: AIRPORTS[0],
+      fromQuery: "Lahore (LHE)",
+      to: AIRPORTS[6],
+      toQuery: "Dubai (DXB)",
+      date: "",
+    },
+    {
+      id: "leg-2",
+      from: AIRPORTS[6],
+      fromQuery: "Dubai (DXB)",
+      to: AIRPORTS[9],
+      toQuery: "Jeddah (JED)",
+      date: "",
+    },
+  ]);
 
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
@@ -101,6 +94,24 @@ export default function FlightSearchWidget({
   const [formError, setFormError] = useState<string | null>(null);
 
   const formRef = useRef<HTMLFormElement>(null);
+
+  // Hydrate client dates safely outside prerender and async to satisfy React 19 ESLint
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const today = getLocalTodayISO();
+      setTodayISO(today);
+      setDepartureDate((prev) => prev || addDaysISO(today, 3));
+      setReturnDate((prev) => prev || addDaysISO(today, 10));
+      setMultiLegs((prev) =>
+        prev.map((leg, idx) => ({
+          ...leg,
+          date: leg.date || addDaysISO(today, 3 + idx * 4),
+        }))
+      );
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -149,7 +160,8 @@ export default function FlightSearchWidget({
   const addMultiLeg = () => {
     if (multiLegs.length >= 5) return;
     const lastLeg = multiLegs[multiLegs.length - 1];
-    const nextDate = lastLeg?.date ? addDaysISO(lastLeg.date, 3) : todayISO;
+    const base = lastLeg?.date || todayISO || getLocalTodayISO();
+    const nextDate = addDaysISO(base, 3);
     setMultiLegs((prev) => [
       ...prev,
       {
@@ -502,7 +514,7 @@ export default function FlightSearchWidget({
                   <div className="relative flex items-center border border-slate-200 rounded-xl px-2.5 py-2 bg-white focus-within:border-[#0B63E5] focus-within:ring-2 focus-within:ring-[#0B63E5]/15 transition">
                     <input
                       type="date"
-                      min={todayISO}
+                      min={todayISO || undefined}
                       value={departureDate}
                       onChange={(e) => handleDepartureChange(e.target.value)}
                       className="w-full text-xs sm:text-sm font-medium text-slate-800 focus:outline-none bg-transparent cursor-pointer"
@@ -518,7 +530,7 @@ export default function FlightSearchWidget({
                     <div className="relative flex items-center border border-slate-200 rounded-xl px-2.5 py-2 bg-white focus-within:border-[#0B63E5] focus-within:ring-2 focus-within:ring-[#0B63E5]/15 transition">
                       <input
                         type="date"
-                        min={departureDate || todayISO}
+                        min={departureDate || todayISO || undefined}
                         value={returnDate}
                         onChange={(e) => setReturnDate(e.target.value)}
                         className="w-full text-xs sm:text-sm font-medium text-slate-800 focus:outline-none bg-transparent cursor-pointer"
@@ -771,7 +783,11 @@ export default function FlightSearchWidget({
                   </label>
                   <input
                     type="date"
-                    min={index > 0 && multiLegs[index - 1].date ? multiLegs[index - 1].date : todayISO}
+                    min={
+                      index > 0 && multiLegs[index - 1].date
+                        ? multiLegs[index - 1].date
+                        : todayISO || undefined
+                    }
                     value={leg.date}
                     onChange={(e) => updateLeg(leg.id, { date: e.target.value })}
                     className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 bg-white focus:border-[#0B63E5] focus:outline-none cursor-pointer"
