@@ -1,13 +1,9 @@
-"use client";
-
 import React from "react";
-import Navbar from "@/components/Navbar";
 import ToursScrollExperience from "./components/ToursScrollExperience";
 
-export default function WorldToursPage() {
+export default function ToursPage() {
   return (
-    <main className="min-h-screen bg-[#040916] text-white">
-      <Navbar />
+    <main className="w-full min-h-screen bg-[#061326]">
       <ToursScrollExperience />
     </main>
   );
