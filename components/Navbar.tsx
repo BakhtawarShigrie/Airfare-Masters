@@ -16,6 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Tickets", href: "/air-ticketing" },
   { label: "Visa", href: "/visa" },
   { label: "Tours", href: "/tours" },
+  { label: "Medical Token", href: "/medical-token" },
   { label: "Insurance", href: "/insurance" },
   { label: "About us", modal: "about" },
   { label: "Contact", modal: "contact" },
@@ -91,7 +92,7 @@ export default function Navbar() {
           {/* Exact Center: Compact Dark Frosted Pill Navigation */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-5 xl:gap-6 px-6 py-2.5 rounded-full bg-neutral-900/55 backdrop-blur-md border border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.25)] lg:absolute lg:left-1/2 lg:-translate-x-1/2 z-10 whitespace-nowrap"
+            className="hidden lg:flex items-center gap-4 xl:gap-5 px-5 py-2.5 rounded-full bg-neutral-900/60 backdrop-blur-md border border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.25)] lg:absolute lg:left-1/2 lg:-translate-x-1/2 z-10 whitespace-nowrap"
           >
             {NAV_ITEMS.map((item) => {
               if (item.modal) {
@@ -129,7 +130,7 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right: Desktop CALL NOW Button (Hidden on Mobile) + Mobile Menu Button */}
+          {/* Right: Desktop CALL NOW Button + Mobile Menu Button */}
           <div className="flex items-center gap-2.5 z-10">
             <button
               type="button"
@@ -223,7 +224,6 @@ export default function Navbar() {
 
               {/* 5 Social & Direct Contact Icons in One Row */}
               <div className="pt-3.5 mt-3 border-t border-white/10 flex items-center justify-center gap-3.5">
-                {/* Facebook */}
                 <a
                   href="https://www.facebook.com/Airfaremasters"
                   target="_blank"
@@ -236,7 +236,6 @@ export default function Navbar() {
                   </svg>
                 </a>
 
-                {/* TikTok */}
                 <a
                   href="https://www.tiktok.com/@airfare.masters.pk"
                   target="_blank"
@@ -249,7 +248,6 @@ export default function Navbar() {
                   </svg>
                 </a>
 
-                {/* YouTube */}
                 <a
                   href="https://www.youtube.com/@airfaremasters"
                   target="_blank"
@@ -262,7 +260,6 @@ export default function Navbar() {
                   </svg>
                 </a>
 
-                {/* Email */}
                 <a
                   href="mailto:info.aifaremasters@gmail.com"
                   aria-label="Email Airfare Masters"
@@ -283,7 +280,6 @@ export default function Navbar() {
                   </svg>
                 </a>
 
-                {/* WhatsApp */}
                 <a
                   href="https://wa.me/923084813513"
                   target="_blank"
@@ -308,13 +304,12 @@ export default function Navbar() {
           aria-modal="true"
           aria-label="Connect Instantly with Airfare Masters"
           onClick={() => setActiveModal(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md"
+          className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-md rounded-3xl bg-[#0c1a2e] border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.75)] overflow-hidden text-white"
           >
-            {/* Close Button */}
             <button
               type="button"
               onClick={() => setActiveModal(null)}
@@ -336,8 +331,7 @@ export default function Navbar() {
               </svg>
             </button>
 
-            {/* Top Gradient Header */}
-            <div className="bg-gradient-to-b from-[#152d4e] to-[#0c1a2e] px-6 sm:px-7 pt-7 pb-5 border-b border-white/10">
+            <div className="bg-linear-to-b from-[#152d4e] to-[#0c1a2e] px-6 sm:px-7 pt-7 pb-5 border-b border-white/10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.06] border border-amber-400/25 text-amber-300 text-[10px] font-bold tracking-wider uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                 <span>DIRECT TRAVEL DESK &bull; LAHORE</span>
@@ -352,12 +346,10 @@ export default function Navbar() {
               </p>
             </div>
 
-            {/* Action Cards */}
             <div className="px-6 sm:px-7 py-6 space-y-3.5">
-              {/* Primary Bright Blue Helpline Card */}
               <a
                 href="tel:+923084813513"
-                className="group w-full p-4 rounded-2xl bg-gradient-to-r from-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:to-[#0ea5e9] text-white flex items-center justify-between transition-all duration-200 shadow-[0_10px_28px_rgba(14,165,233,0.35)]"
+                className="group w-full p-4 rounded-2xl bg-linear-to-r from-[#0ea5e9] to-[#0284c7] hover:from-[#38bdf8] hover:to-[#0ea5e9] text-white flex items-center justify-between transition-all duration-200 shadow-[0_10px_28px_rgba(14,165,233,0.35)]"
               >
                 <div className="flex items-center gap-3.5">
                   <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
@@ -392,7 +384,6 @@ export default function Navbar() {
                 </span>
               </a>
 
-              {/* Secondary Dark Official Email Card */}
               <a
                 href="mailto:info.aifaremasters@gmail.com"
                 className="group w-full p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 text-white flex items-center justify-between transition-all duration-200"
@@ -430,7 +421,6 @@ export default function Navbar() {
                 </span>
               </a>
 
-              {/* Green Message on WhatsApp Button */}
               <a
                 href="https://wa.me/923084813513"
                 target="_blank"
@@ -443,7 +433,6 @@ export default function Navbar() {
                 <span>Message on WhatsApp</span>
               </a>
 
-              {/* Footer Location Tag */}
               <div className="pt-1 text-center text-[11px] text-slate-400">
                 Lahore, Pakistan &bull; Worldwide Air Ticketing Desk
               </div>
@@ -459,13 +448,12 @@ export default function Navbar() {
           aria-modal="true"
           aria-label="About Airfare Masters"
           onClick={() => setActiveModal(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md"
+          className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-2xl rounded-3xl bg-[#0c1a2e] border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.65)] overflow-hidden text-white"
           >
-            {/* Close Button */}
             <button
               type="button"
               onClick={() => setActiveModal(null)}
@@ -487,8 +475,7 @@ export default function Navbar() {
               </svg>
             </button>
 
-            {/* Top Gradient Header */}
-            <div className="bg-gradient-to-b from-[#142c4c] to-[#0c1a2e] px-6 sm:px-8 pt-6 sm:pt-7 pb-5 sm:pb-6 border-b border-white/10">
+            <div className="bg-linear-to-b from-[#142c4c] to-[#0c1a2e] px-6 sm:px-8 pt-6 sm:pt-7 pb-5 sm:pb-6 border-b border-white/10">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/25 text-amber-300 text-[11px] font-semibold tracking-wider uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                 <span>TRUSTED TRAVEL PARTNER</span>
@@ -503,7 +490,6 @@ export default function Navbar() {
               </p>
             </div>
 
-            {/* Body Content */}
             <div className="px-6 sm:px-8 py-5 sm:py-6 space-y-4">
               <p className="text-sm text-slate-200 leading-relaxed">
                 <strong className="text-white font-semibold">
@@ -524,7 +510,6 @@ export default function Navbar() {
                 smooth and stress-free.
               </p>
 
-              {/* Feature Highlights (Hidden on Mobile, Visible on Tablet/Desktop) */}
               <div className="hidden md:grid grid-cols-2 gap-3.5 pt-2">
                 <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 flex items-center gap-3.5">
                   <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/20 text-sky-400 flex items-center justify-center shrink-0">
@@ -580,7 +565,6 @@ export default function Navbar() {
               </div>
             </div>
 
-            {/* Footer */}
             <div className="px-6 sm:px-8 py-4 border-t border-white/10 bg-[#091424] flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-slate-300">
                 <svg
@@ -615,13 +599,12 @@ export default function Navbar() {
           aria-modal="true"
           aria-label="Contact Airfare Masters"
           onClick={() => setActiveModal(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md"
+          className="fixed inset-0 z-100 flex items-center justify-center p-4 sm:p-6 bg-slate-950/80 backdrop-blur-md"
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0c1a2e] border border-white/10 shadow-[0_25px_70px_rgba(0,0,0,0.65)] text-white grid grid-cols-1 md:grid-cols-12"
           >
-            {/* Close Button */}
             <button
               type="button"
               onClick={() => setActiveModal(null)}
@@ -643,8 +626,7 @@ export default function Navbar() {
               </svg>
             </button>
 
-            {/* Left Column: Contact Info */}
-            <div className="md:col-span-5 bg-gradient-to-b from-[#132946] to-[#0d1e36] p-5 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10">
+            <div className="md:col-span-5 bg-linear-to-b from-[#132946] to-[#0d1e36] p-5 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-white/10">
               <div>
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/25 text-amber-300 text-[11px] font-semibold tracking-wider uppercase">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
@@ -660,7 +642,6 @@ export default function Navbar() {
                 </p>
 
                 <div className="space-y-4 sm:space-y-5 mt-5 sm:mt-7">
-                  {/* Phone & WhatsApp */}
                   <div className="flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/20 text-sky-400 flex items-center justify-center shrink-0">
                       <svg
@@ -690,7 +671,6 @@ export default function Navbar() {
                     </div>
                   </div>
 
-                  {/* Official Email */}
                   <div className="flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-400/20 text-indigo-300 flex items-center justify-center shrink-0">
                       <svg
@@ -720,7 +700,6 @@ export default function Navbar() {
                     </div>
                   </div>
 
-                  {/* Location */}
                   <div className="flex items-start gap-3.5">
                     <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/20 text-amber-400 flex items-center justify-center shrink-0">
                       <svg
@@ -758,9 +737,7 @@ export default function Navbar() {
               </div>
             </div>
 
-            {/* Right Column: Instant Action CTAs */}
             <div className="md:col-span-7 bg-[#091424] p-5 sm:p-8 flex flex-col justify-center">
-              {/* Intro Header Hidden on Mobile to Keep Modal Compact */}
               <div className="hidden md:block mb-6">
                 <div className="text-[11px] font-bold tracking-widest uppercase text-sky-400">
                   FAST RESPONSE SUPPORT
@@ -776,7 +753,6 @@ export default function Navbar() {
               </div>
 
               <div className="space-y-3 sm:space-y-3.5">
-                {/* WhatsApp CTA */}
                 <a
                   href="https://wa.me/923084813513"
                   target="_blank"
@@ -809,7 +785,6 @@ export default function Navbar() {
                   </span>
                 </a>
 
-                {/* Direct Call CTA */}
                 <a
                   href="tel:+923084813513"
                   className="group w-full p-3.5 sm:p-4 rounded-2xl bg-[#0ea5e9] hover:bg-[#0284c7] text-white flex items-center justify-between transition-all duration-200 shadow-lg shadow-sky-500/20"
@@ -847,7 +822,6 @@ export default function Navbar() {
                   </span>
                 </a>
 
-                {/* Bottom Quick Pill Actions */}
                 <div className="grid grid-cols-2 gap-2.5 sm:gap-3 pt-1">
                   <a
                     href="https://wa.me/923084813513"
