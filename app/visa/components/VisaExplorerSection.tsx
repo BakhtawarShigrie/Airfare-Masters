@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
+import Link from "next/link";
 import {
   VISA_COUNTRIES,
   VISA_REGIONS,
@@ -9,13 +10,126 @@ import {
   smartSearchVisaCountries,
 } from "../data/visaCountries";
 
-interface VisaExplorerSectionProps {
-  onSelectCountry: (country: VisaCountry) => void;
+interface AnimatedVisaCardProps {
+  country: VisaCountry;
+  index: number;
 }
 
-export default function VisaExplorerSection({
-  onSelectCountry,
-}: VisaExplorerSectionProps) {
+function AnimatedVisaCard({ country, index }: AnimatedVisaCardProps) {
+  const cardRef = useRef<HTMLAnchorElement>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setRevealed(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const staggerDelay = `${(index % 4) * 90}ms`;
+
+  return (
+    <Link
+      ref={cardRef}
+      href={`/visa/${country.slug}`}
+      style={{
+        transitionDelay: staggerDelay,
+        transform: revealed
+          ? "perspective(1100px) rotateY(360deg) scale(1)"
+          : "perspective(1100px) rotateY(0deg) scale(0.92)",
+      }}
+      className={`group relative bg-white rounded-3xl border border-blue-100 hover:border-[#0B63E5] shadow-xs hover:shadow-2xl hover:shadow-blue-600/15 transition-all duration-700 ease-out overflow-hidden flex flex-col justify-between ${
+        revealed ? "opacity-100" : "opacity-0"
+      }`}
+    >
+      {/* Radiant Shimmer Sweep on Entry & Hover */}
+      <div
+        className={`pointer-events-none absolute inset-0 z-20 -translate-x-full bg-linear-to-r from-transparent via-white/55 to-transparent transition-transform duration-1000 ease-out ${
+          revealed ? "translate-x-full" : ""
+        }`}
+        style={{ transitionDelay: staggerDelay }}
+      />
+
+      {/* Top Country Photo Header */}
+      <div className="relative h-36 w-full overflow-hidden bg-linear-to-br from-[#082552] via-[#0B3C8A] to-[#0B63E5]">
+        <img
+          src={country.imageUrl}
+          alt={country.name}
+          loading="lazy"
+          className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500"
+        />
+        <div className="absolute inset-0 bg-linear-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+
+        {/* Region Pill */}
+        <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-950/55 backdrop-blur-md border border-white/15 text-[10px] font-bold text-white">
+          {country.region}
+        </span>
+
+        {/* Circular Flag + Fee Pill */}
+        <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <img
+              src={`https://flagcdn.com/w80/${country.isoCode}.png`}
+              alt={`${country.name} flag`}
+              className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-md bg-white shrink-0"
+            />
+            <span className="text-xs font-extrabold uppercase tracking-wider text-white drop-shadow-xs">
+              {country.isoCode.toUpperCase()}
+            </span>
+          </div>
+
+          <span className="px-2.5 py-1 rounded-full bg-white/95 text-[#0F2942] text-[11px] font-extrabold shadow-xs">
+            PKR {country.servicePrice}
+          </span>
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="p-5 flex-1 flex flex-col justify-between">
+        <div>
+          <h3 className="text-base font-extrabold text-[#0F2942] group-hover:text-[#0B63E5] transition-colors leading-snug">
+            {country.name}
+          </h3>
+
+          <div className="mt-3 space-y-1.5 text-xs text-slate-500">
+            <div className="flex items-center justify-between gap-2">
+              <span className="shrink-0">Category:</span>
+              <span className="font-bold text-[#0F2942] truncate">
+                {country.visaType}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="shrink-0">Processing:</span>
+              <span className="font-semibold text-emerald-600 truncate">
+                {country.processingTime}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-5 w-full py-2.5 px-4 rounded-xl bg-blue-50 group-hover:bg-linear-to-r group-hover:from-[#0B63E5] group-hover:to-[#0052CC] text-[#0B63E5] group-hover:text-white font-extrabold text-xs flex items-center justify-between transition-all">
+          <span>View Visa Details</span>
+          <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export default function VisaExplorerSection() {
   const [selectedRegion, setSelectedRegion] = useState<"All" | VisaRegion>("All");
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -31,17 +145,7 @@ export default function VisaExplorerSection({
     }
   }, [searchOpen]);
 
-  const handleOpenSearch = () => {
-    setSearchOpen(true);
-  };
-
-  const handleCloseSearch = () => {
-    setSearchQuery("");
-    setSearchOpen(false);
-  };
-
   const filteredCountries = useMemo(() => {
-    // When user types in search, search across all countries so city/country queries always find a match
     const baseList =
       searchQuery.trim().length > 0
         ? VISA_COUNTRIES
@@ -67,12 +171,12 @@ export default function VisaExplorerSection({
             Explore Visa <span className="text-[#0B63E5]">Destinations</span>
           </h2>
           <p className="mt-2.5 text-sm sm:text-base text-slate-600 font-medium">
-            Filter by region or search by country, capital, or major city to start
-            your visa application.
+            Select a region or search by country, capital, or major city to view
+            complete visa requirements and fees.
           </p>
         </div>
 
-        {/* Top Control Row: 5 Region Tabs + Animated Slide Search Bar */}
+        {/* Top Control Row: 5 Region Tabs + Slide-Animated Search */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10 bg-white p-3 rounded-3xl shadow-sm border border-blue-100">
           {/* Category Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -133,7 +237,7 @@ export default function VisaExplorerSection({
               {!searchOpen ? (
                 <button
                   type="button"
-                  onClick={handleOpenSearch}
+                  onClick={() => setSearchOpen(true)}
                   aria-label="Search countries or cities"
                   className="w-full h-full flex items-center justify-center text-white cursor-pointer"
                 >
@@ -171,7 +275,10 @@ export default function VisaExplorerSection({
                   />
                   <button
                     type="button"
-                    onClick={handleCloseSearch}
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSearchOpen(false);
+                    }}
                     aria-label="Close search"
                     className="ml-2 w-6 h-6 rounded-full hover:bg-slate-200/80 text-slate-500 hover:text-[#0F2942] flex items-center justify-center text-xs font-bold shrink-0 transition cursor-pointer"
                   >
@@ -201,7 +308,7 @@ export default function VisaExplorerSection({
           </div>
         )}
 
-        {/* Country Cards Grid */}
+        {/* Country Cards Grid with 360° Shimmer Flip-In Animation */}
         {filteredCountries.length === 0 ? (
           <div className="bg-white rounded-3xl border border-blue-100 p-12 text-center shadow-xs">
             <div className="text-lg font-extrabold text-[#0F2942]">
@@ -223,85 +330,12 @@ export default function VisaExplorerSection({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {filteredCountries.map((country) => (
-              <div
-                key={country.id}
-                onClick={() => onSelectCountry(country)}
-                className="group bg-white rounded-3xl border border-blue-100 hover:border-[#0B63E5] shadow-xs hover:shadow-xl hover:shadow-blue-600/10 hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer"
-              >
-                {/* Top Visual Header (Photo if available, or stylized flag banner) */}
-                <div className="relative h-36 w-full overflow-hidden bg-linear-to-br from-[#082552] via-[#0B3C8A] to-[#0B63E5]">
-                  {country.imageUrl ? (
-                    <>
-                      <img
-                        src={country.imageUrl}
-                        alt={country.name}
-                        loading="lazy"
-                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-linear-to-t from-slate-950/75 via-slate-950/20 to-transparent" />
-                    </>
-                  ) : (
-                    <div className="absolute inset-0 flex items-center justify-center opacity-20">
-                      <img
-                        src={`https://flagcdn.com/w160/${country.isoCode}.png`}
-                        alt=""
-                        className="w-full h-full object-cover blur-[1px]"
-                      />
-                    </div>
-                  )}
-
-                  {/* Region Badge */}
-                  <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-slate-950/55 backdrop-blur-md border border-white/15 text-[10px] font-bold text-white">
-                    {country.region}
-                  </span>
-
-                  {/* Circular Flag Badge */}
-                  <div className="absolute bottom-3 left-4 flex items-center gap-2.5">
-                    <img
-                      src={`https://flagcdn.com/w80/${country.isoCode}.png`}
-                      alt={`${country.name} flag`}
-                      className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-md bg-white shrink-0"
-                    />
-                    <span className="text-xs font-extrabold uppercase tracking-wider text-white/95 drop-shadow-xs">
-                      {country.isoCode.toUpperCase()}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Card Body */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <h3 className="text-base font-extrabold text-[#0F2942] group-hover:text-[#0B63E5] transition-colors leading-snug">
-                      {country.name}
-                    </h3>
-
-                    <div className="mt-3 space-y-1.5 text-xs text-slate-500">
-                      <div className="flex items-center justify-between">
-                        <span>Visa Category:</span>
-                        <span className="font-bold text-[#0F2942]">
-                          {country.visaType}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span>Processing:</span>
-                        <span className="font-semibold text-emerald-600">
-                          {country.processingTime}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="mt-5 w-full py-2.5 px-4 rounded-xl bg-blue-50 group-hover:bg-[#0B63E5] text-[#0B63E5] group-hover:text-white font-extrabold text-xs flex items-center justify-between transition-colors cursor-pointer"
-                  >
-                    <span>Apply for Visa</span>
-                    <span>&rarr;</span>
-                  </button>
-                </div>
-              </div>
+          <div
+            key={`${selectedRegion}-${searchQuery}`}
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+          >
+            {filteredCountries.map((country, idx) => (
+              <AnimatedVisaCard key={country.id} country={country} index={idx} />
             ))}
           </div>
         )}
